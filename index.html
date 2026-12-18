@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TABU - Juego de Mesa</title>
+<style>
+  :root {
+    --team-primary: #dc2626;
+    --team-dark: #991b1b;
+    --team-bg: #fef2f2;
+  }
+  body.team-blue {
+    --team-primary: #2563eb;
+    --team-dark: #1e40af;
+    --team-bg: #eff6ff;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background-color: var(--team-bg);
+    color: #111827;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background-color: var(--team-primary);
+    color: #ffffff;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    position: relative;
+    z-index: 50;
+  }
+  .header-title {
+    font-size: 1.3rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-icon {
+    background: rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.5);
+    color: #fff;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    max-width: 540px;
+    width: 100%;
+    margin: 0 auto;
+    gap: 10px;
+  }
+  .view {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    gap: 10px;
+  }
+  .view.active {
+    display: flex;
+  }
+  .scoreboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .score-box {
+    background: #fff;
+    border-radius: 10px;
+    padding: 8px 12px;
+    text-align: center;
+    border: 2px solid transparent;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .score-box.red.active-turn {
+    border-color: #dc2626;
+    background: #fff5f5;
+  }
+  .score-box.blue.active-turn {
+    border-color: #2563eb;
+    background: #f0f7ff;
+  }
+  .score-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .score-box.red .score-label { color: #dc2626; }
+  .score-box.blue .score-label { color: #2563eb; }
+  .score-val {
+    font-size: 1.5rem;
+    font-weight: 900;
+  }
+  .turn-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #fff;
+    padding: 8px 12px;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .btn-switch-team {
+    background-color: var(--team-primary);
+    color: #fff;
+    border: none;
+    padding: 13px 14px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    flex: 1;
+    text-transform: uppercase;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  }
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .timer-display {
+    font-size: 1.6rem;
+    font-weight: 900;
+    min-width: 60px;
+    text-align: center;
+    color: var(--team-dark);
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-display.warning {
+    color: #dc2626;
+  }
+  .btn-timer {
+    background: #111827;
+    color: #fff;
+    border: none;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .settings-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    gap: 8px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+  .setting-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .setting-item input {
+    width: 54px;
+    padding: 4px 6px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-weight: 800;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+  .round-indicator {
+    font-size: 0.8rem;
+    color: #4b5563;
+    background: #f3f4f6;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .card-container {
+    flex: 1;
+    background: #ffffff;
+    border-radius: 18px;
+    border: 3px solid var(--team-primary);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 300px;
+  }
+  .card-header {
+    background-color: var(--team-primary);
+    color: #ffffff;
+    padding: 20px 14px;
+    text-align: center;
+  }
+  .main-word {
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    word-break: break-word;
+    line-height: 1.15;
+  }
+  .forbidden-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    padding: 12px 16px;
+    list-style: none;
+  }
+  .forbidden-item {
+    text-align: center;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #1f2937;
+    text-transform: uppercase;
+    padding: 8px 4px;
+    border-bottom: 1px solid #f3f4f6;
+    letter-spacing: 0.5px;
+  }
+  .forbidden-item:last-child {
+    border-bottom: none;
+  }
+  .action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    padding-top: 4px;
+    padding-bottom: 6px;
+  }
+  .btn-action {
+    border: none;
+    border-radius: 14px;
+    padding: 18px 8px;
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 0.95rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+    text-transform: uppercase;
+  }
+  .btn-error { background-color: #dc2626; }
+  .btn-pass { background-color: #2563eb; }
+  .btn-correct { background-color: #16a34a; }
+  .btn-action svg {
+    width: 30px;
+    height: 30px;
+    stroke: #ffffff;
+    stroke-width: 3;
+    fill: none;
+  }
+  .panel {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel h2 {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #111827;
+    text-transform: uppercase;
+  }
+  .input-group {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .input-group input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .input-group input.main-input {
+    border-color: var(--team-primary);
+    background: var(--team-bg);
+  }
+  .btn-mic {
+    background: #374151;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .btn-mic.listening {
+    background: #dc2626;
+  }
+  .form-buttons {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-primary {
+    flex: 1;
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .btn-secondary {
+    background: #6b7280;
+    color: #fff;
+    border: none;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .tools-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .btn-tool {
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    color: #111827;
+    padding: 12px 8px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    text-transform: uppercase;
+    display: block;
+  }
+  .btn-tool.accent {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    color: #1e40af;
+    grid-column: span 2;
+  }
+  .btn-tool.danger {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #991b1b;
+  }
+  .cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .saved-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px;
+    background: #f9fafb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .saved-card-info { flex: 1; }
+  .saved-card-title {
+    font-weight: 900;
+    font-size: 1rem;
+    color: #111827;
+    text-transform: uppercase;
+  }
+  .saved-card-sub {
+    font-size: 0.78rem;
+    color: #4b5563;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .saved-card-meta {
+    font-size: 0.7rem;
+    color: #6b7280;
+    margin-top: 3px;
+    font-weight: 700;
+  }
+  .saved-card-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .btn-mini {
+    border: none;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .btn-edit { background: #dbeafe; color: #1e40af; }
+  .btn-copy { background: #fef3c7; color: #92400e; }
+  .btn-del { background: #fee2e2; color: #991b1b; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #111827;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">TABU</div>
+  <div class="header-actions">
+    <button type="button" class="btn-icon" id="fullscreenBtn">PANTALLA</button>
+    <button type="button" class="btn-icon" id="navBtn">TARJETAS (<span id="cardCountBadge">5</span>)</button>
+  </div>
+</header>
+
+<main>
+  <div id="gameView" class="view active">
+    <div class="scoreboard">
+      <div id="scoreBoxRed" class="score-box red active-turn">
+        <div class="score-label">EQUIPO ROJO</div>
+        <div class="score-val" id="scoreRed">0</div>
+      </div>
+      <div id="scoreBoxBlue" class="score-box blue">
+        <div class="score-label">EQUIPO AZUL</div>
+        <div class="score-val" id="scoreBlue">0</div>
+      </div>
+    </div>
+
+    <div class="turn-controls">
+      <button type="button" class="btn-switch-team" id="switchTeamBtn">TURNO: ROJO (CAMBIAR)</button>
+      <div class="timer-box">
+        <div class="timer-display" id="timerDisplay">60</div>
+        <button type="button" class="btn-timer" id="timerToggleBtn">INICIAR</button>
+      </div>
+    </div>
+
+    <div class="settings-bar">
+      <div class="setting-item">
+        <label for="timeSetting">TIEMPO (S):</label>
+        <input type="number" id="timeSetting" value="60" min="10" max="600">
+      </div>
+      <div class="setting-item">
+        <label for="roundsSetting">RONDAS:</label>
+        <input type="number" id="roundsSetting" value="5" min="1" max="50">
+      </div>
+      <div class="round-indicator" id="roundIndicator">RONDA 1/5</div>
+    </div>
+
+    <div class="card-container">
+      <div class="card-header">
+        <div class="main-word" id="cardMainWord">PULSA INICIAR</div>
+      </div>
+      <ul class="forbidden-list" id="cardForbiddenList">
+        <li class="forbidden-item">CARGANDO TARJETAS...</li>
+        <li class="forbidden-item">---</li>
+        <li class="forbidden-item">---</li>
+        <li class="forbidden-item">---</li>
+        <li class="forbidden-item">---</li>
+      </ul>
+    </div>
+
+    <div class="action-buttons">
+      <button type="button" class="btn-action btn-error" id="btnError">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        <span>ERROR</span>
+      </button>
+      <button type="button" class="btn-action btn-pass" id="btnPass">
+        <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        <span>PASO</span>
+      </button>
+      <button type="button" class="btn-action btn-correct" id="btnCorrect">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span>ACERTADA</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="manageView" class="view">
+    <div class="panel">
+      <h2 id="formTitle">NUEVA TARJETA</h2>
+      <div class="input-group">
+        <input type="text" id="inputMain" class="main-input" placeholder="PALABRA A ADIVINAR">
+        <button type="button" class="btn-mic" data-target="inputMain">VOZ</button>
+      </div>
+      <div class="input-group">
+        <input type="text" id="inputF1" placeholder="PROHIBIDA 1">
+        <button type="button" class="btn-mic" data-target="inputF1">VOZ</button>
+      </div>
+      <div class="input-group">
+        <input type="text" id="inputF2" placeholder="PROHIBIDA 2">
+        <button type="button" class="btn-mic" data-target="inputF2">VOZ</button>
+      </div>
+      <div class="input-group">
+        <input type="text" id="inputF3" placeholder="PROHIBIDA 3">
+        <button type="button" class="btn-mic" data-target="inputF3">VOZ</button>
+      </div>
+      <div class="input-group">
+        <input type="text" id="inputF4" placeholder="PROHIBIDA 4">
+        <button type="button" class="btn-mic" data-target="inputF4">VOZ</button>
+      </div>
+      <div class="input-group">
+        <input type="text" id="inputF5" placeholder="PROHIBIDA 5">
+        <button type="button" class="btn-mic" data-target="inputF5">VOZ</button>
+      </div>
+      <div class="form-buttons">
+        <button type="button" class="btn-primary" id="saveCardBtn">GUARDAR TARJETA</button>
+        <button type="button" class="btn-secondary" id="cancelEditBtn" style="display:none;">CANCELAR</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>IMPORTAR / EXPORTAR Y CONTADORES</h2>
+      <div class="tools-grid">
+        <button type="button" class="btn-tool accent" id="reloadWebCsvBtn">RECARGAR CSV DESDE GITHUB</button>
+        <label for="csvFileInput" class="btn-tool">IMPORTAR CSV LOCAL</label>
+        <button type="button" class="btn-tool" id="exportCsvBtn">EXPORTAR CSV (EXCEL)</button>
+        <button type="button" class="btn-tool" id="resetCountersBtn">REINICIAR CONTADORES</button>
+        <button type="button" class="btn-tool danger" id="resetGameBtn">REINICIAR PARTIDA</button>
+      </div>
+      <input type="file" id="csvFileInput" accept=".csv,.txt,text/csv,text/plain" style="display:none;">
+    </div>
+
+    <div class="panel">
+      <h2>MAZO GUARDADO (<span id="listCount">5</span>)</h2>
+      <div class="cards-list" id="cardsList"></div>
+    </div>
+  </div>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  var DEFAULT_CARDS = [
+    { id: 1, main: 'PERRO', forbidden: ['ANIMAL', 'LADRAR', 'MASCOTA', 'GATO', 'HUESO'], count: 0 },
+    { id: 2, main: 'PLAYA', forbidden: ['MAR', 'ARENA', 'SOL', 'VERANO', 'BAÑADOR'], count: 0 },
+    { id: 3, main: 'FUTBOL', forbidden: ['BALON', 'GOL', 'PORTERIA', 'DEPORTE', 'EQUIPO'], count: 0 },
+    { id: 4, main: 'PIZZA', forbidden: ['QUESO', 'ITALIA', 'MASA', 'TOMATE', 'HORNO'], count: 0 },
+    { id: 5, main: 'COLEGIO', forbidden: ['ESTUDIAR', 'PROFESOR', 'CLASE', 'ALUMNO', 'DEBERES'], count: 0 }
+  ];
+
+  var cards = [];
+  var memoryStorage = null;
+  var currentTeam = 'red';
+  var scores = { red: 0, blue: 0 };
+  var roundsPlayed = { red: 0, blue: 0 };
+  var totalRounds = 5;
+  var roundDuration = 60;
+  var timeLeft = 60;
+  var timerInterval = null;
+  var isRunning = false;
+  var currentCard = null;
+  var editingId = null;
+
+  function loadStorage() {
+    try {
+      var saved = window.localStorage.getItem('tabu_cards_gh_v1');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return memoryStorage;
+  }
+
+  function saveToStorage() {
+    memoryStorage = cards;
+    try {
+      window.localStorage.setItem('tabu_cards_gh_v1', JSON.stringify(cards));
+    } catch (e) {}
+    updateCountsUI();
+  }
+
+  function updateCountsUI() {
+    var badge = document.getElementById('cardCountBadge');
+    if (badge) badge.textContent = cards.length;
+    var listCount = document.getElementById('listCount');
+    if (listCount) listCount.textContent = cards.length;
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg.toUpperCase();
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 2400);
+  }
+
+  function parseCsvText(rawText, replaceAll) {
+    var text = rawText;
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    var lines = text.split(/\r?\n/).filter(function(l) { return l.trim().length > 0; });
+    var parsed = [];
+    lines.forEach(function(line, index) {
+      var sep = line.indexOf(';') !== -1 ? ';' : ',';
+      var cols = line.split(sep).map(function(c) {
+        return c.replace(/^"|"$/g, '').trim().toUpperCase();
+      });
+      if (index === 0 && (cols[0] === 'PALABRA' || cols[0] === 'PRINCIPAL')) return;
+      if (cols.length >= 6 && cols[0]) {
+        parsed.push({
+          id: Date.now() + Math.random() + index,
+          main: cols[0],
+          forbidden: [cols[1], cols[2], cols[3], cols[4], cols[5]],
+          count: 0
+        });
+      }
+    });
+    if (parsed.length > 0) {
+      if (replaceAll) {
+        cards = parsed;
+      } else {
+        cards = parsed.concat(cards);
+      }
+      saveToStorage();
+      renderCardsList();
+      pickNextCard(false);
+    }
+    return parsed.length;
+  }
+
+  function fetchWebCsv(forceReplace) {
+    fetch('./tabu_100_palabras.csv?v=' + Date.now())
+      .then(function(response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.text();
+      })
+      .then(function(text) {
+        var count = parseCsvText(text, forceReplace);
+        if (count > 0) {
+          showToast(count + ' TARJETAS CARGADAS');
+        }
+      })
+      .catch(function() {
+        if (forceReplace) {
+          showToast('NO SE ENCONTRO tabu_100_palabras.csv EN LA RAIZ');
+        }
+      });
+  }
+
+  function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(function() {
+          showToast('USA EL MENU DEL NAVEGADOR PARA PANTALLA COMPLETA');
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    } catch (e) {
+      showToast('PANTALLA COMPLETA NO SOPORTADA AQUI');
+    }
+  }
+
+  function toggleView() {
+    var gameView = document.getElementById('gameView');
+    var manageView = document.getElementById('manageView');
+    var navBtn = document.getElementById('navBtn');
+    var isGameActive = gameView.classList.contains('active');
+
+    if (isGameActive) {
+      pauseTimer();
+      gameView.classList.remove('active');
+      manageView.classList.add('active');
+      navBtn.textContent = 'VOLVER AL JUEGO';
+      renderCardsList();
+    } else {
+      manageView.classList.remove('active');
+      gameView.classList.add('active');
+      navBtn.innerHTML = 'TARJETAS (<span id="cardCountBadge">' + cards.length + '</span>)';
+      if (!currentCard && cards.length > 0) pickNextCard(false);
+    }
+  }
+
+  function switchTeam() {
+    pauseTimer();
+    if (currentTeam === 'red') {
+      roundsPlayed.red++;
+      currentTeam = 'blue';
+      document.body.classList.add('team-blue');
+      document.getElementById('scoreBoxRed').classList.remove('active-turn');
+      document.getElementById('scoreBoxBlue').classList.add('active-turn');
+      document.getElementById('switchTeamBtn').textContent = 'TURNO: AZUL (CAMBIAR)';
+    } else {
+      roundsPlayed.blue++;
+      currentTeam = 'red';
+      document.body.classList.remove('team-blue');
+      document.getElementById('scoreBoxBlue').classList.remove('active-turn');
+      document.getElementById('scoreBoxRed').classList.add('active-turn');
+      document.getElementById('switchTeamBtn').textContent = 'TURNO: ROJO (CAMBIAR)';
+    }
+    timeLeft = roundDuration;
+    updateTimerDisplay();
+    updateRoundIndicator();
+    pickNextCard(false);
+  }
+
+  function updateSettings() {
+    var tVal = parseInt(document.getElementById('timeSetting').value, 10);
+    var rVal = parseInt(document.getElementById('roundsSetting').value, 10);
+    if (tVal >= 10) {
+      roundDuration = tVal;
+      if (!isRunning) {
+        timeLeft = roundDuration;
+        updateTimerDisplay();
+      }
+    }
+    if (rVal >= 1) {
+      totalRounds = rVal;
+      updateRoundIndicator();
+    }
+  }
+
+  function updateRoundIndicator() {
+    var currentRound = Math.min(roundsPlayed[currentTeam] + 1, totalRounds);
+    document.getElementById('roundIndicator').textContent = 'RONDA ' + currentRound + '/' + totalRounds;
+    if (roundsPlayed.red >= totalRounds && roundsPlayed.blue >= totalRounds) {
+      var winner = scores.red > scores.blue ? 'GANA EQUIPO ROJO' : (scores.blue > scores.red ? 'GANA EQUIPO AZUL' : 'EMPATE');
+      showToast('FIN DE PARTIDA: ' + winner);
+    }
+  }
+
+  function toggleTimer() {
+    if (isRunning) pauseTimer();
+    else startTimer();
+  }
+
+  function startTimer() {
+    if (cards.length === 0) {
+      showToast('AÑADE TARJETAS PRIMERO');
+      return;
+    }
+    if (timeLeft <= 0) timeLeft = roundDuration;
+    isRunning = true;
+    document.getElementById('timerToggleBtn').textContent = 'PAUSAR';
+    if (!currentCard) pickNextCard(true);
+    timerInterval = setInterval(function() {
+      timeLeft--;
+      updateTimerDisplay();
+      if (timeLeft <= 0) endTurnAlarm();
+    }, 1000);
+  }
+
+  function pauseTimer() {
+    isRunning = false;
+    clearInterval(timerInterval);
+    document.getElementById('timerToggleBtn').textContent = 'INICIAR';
+  }
+
+  function updateTimerDisplay() {
+    var el = document.getElementById('timerDisplay');
+    el.textContent = timeLeft;
+    if (timeLeft <= 10 && timeLeft > 0) el.classList.add('warning');
+    else el.classList.remove('warning');
+  }
+
+  function endTurnAlarm() {
+    pauseTimer();
+    timeLeft = 0;
+    updateTimerDisplay();
+    try {
+      if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 600]);
+    } catch (e) {}
+    playBellSound();
+    showToast('TIEMPO AGOTADO');
+  }
+
+  function playBellSound() {
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      var ctx = new AudioCtx();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 1.2);
+      gain.gain.setValueAtTime(0.8, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.3);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 1.35);
+    } catch (e) {}
+  }
+
+  function pickNextCard(incrementUsage) {
+    if (cards.length === 0) {
+      document.getElementById('cardMainWord').textContent = 'SIN TARJETAS';
+      document.getElementById('cardForbiddenList').innerHTML = '<li class="forbidden-item">VE A TARJETAS PARA AÑADIR</li>';
+      currentCard = null;
+      return;
+    }
+    var minCount = Math.min.apply(null, cards.map(function(c) { return c.count || 0; }));
+    var candidates = cards.filter(function(c) { return (c.count || 0) === minCount; });
+    if (candidates.length > 1 && currentCard) {
+      candidates = candidates.filter(function(c) { return c.id !== currentCard.id; });
+    }
+    var chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    currentCard = chosen;
+    if (incrementUsage) {
+      chosen.count = (chosen.count || 0) + 1;
+      saveToStorage();
+    }
+    renderActiveCard();
+  }
+
+  function renderActiveCard() {
+    if (!currentCard) return;
+    document.getElementById('cardMainWord').textContent = currentCard.main.toUpperCase();
+    var list = document.getElementById('cardForbiddenList');
+    list.innerHTML = '';
+    for (var i = 0; i < 5; i++) {
+      var li = document.createElement('li');
+      li.className = 'forbidden-item';
+      li.textContent = (currentCard.forbidden[i] || '---').toUpperCase();
+      list.appendChild(li);
+    }
+  }
+
+  function handleCardAction(type) {
+    if (!currentCard) return;
+    if (type === 'correct') scores[currentTeam]++;
+    else if (type === 'error') scores[currentTeam]--;
+    document.getElementById('scoreRed').textContent = scores.red;
+    document.getElementById('scoreBlue').textContent = scores.blue;
+    pickNextCard(true);
+  }
+
+  function saveCard() {
+    var main = document.getElementById('inputMain').value.trim().toUpperCase();
+    var f1 = document.getElementById('inputF1').value.trim().toUpperCase();
+    var f2 = document.getElementById('inputF2').value.trim().toUpperCase();
+    var f3 = document.getElementById('inputF3').value.trim().toUpperCase();
+    var f4 = document.getElementById('inputF4').value.trim().toUpperCase();
+    var f5 = document.getElementById('inputF5').value.trim().toUpperCase();
+
+    if (!main || !f1 || !f2 || !f3 || !f4 || !f5) {
+      showToast('RELLENA LA PALABRA Y LAS 5 PROHIBIDAS');
+      return;
+    }
+
+    if (editingId !== null) {
+      var idx = cards.findIndex(function(c) { return c.id === editingId; });
+      if (idx !== -1) {
+        cards[idx].main = main;
+        cards[idx].forbidden = [f1, f2, f3, f4, f5];
+      }
+      showToast('TARJETA ACTUALIZADA');
+    } else {
+      cards.unshift({
+        id: Date.now() + Math.random(),
+        main: main,
+        forbidden: [f1, f2, f3, f4, f5],
+        count: 0
+      });
+      showToast('TARJETA AÑADIDA');
+    }
+
+    saveToStorage();
+    resetForm();
+    renderCardsList();
+  }
+
+  function resetForm() {
+    editingId = null;
+    document.getElementById('formTitle').textContent = 'NUEVA TARJETA';
+    document.getElementById('saveCardBtn').textContent = 'GUARDAR TARJETA';
+    document.getElementById('cancelEditBtn').style.display = 'none';
+    ['inputMain', 'inputF1', 'inputF2', 'inputF3', 'inputF4', 'inputF5'].forEach(function(id) {
+      document.getElementById(id).value = '';
+    });
+  }
+
+  function editCard(id) {
+    var c = cards.find(function(item) { return item.id === id; });
+    if (!c) return;
+    editingId = id;
+    document.getElementById('formTitle').textContent = 'EDITANDO TARJETA';
+    document.getElementById('saveCardBtn').textContent = 'GUARDAR CAMBIOS';
+    document.getElementById('cancelEditBtn').style.display = 'inline-block';
+    document.getElementById('inputMain').value = c.main;
+    for (var i = 0; i < 5; i++) {
+      document.getElementById('inputF' + (i + 1)).value = c.forbidden[i] || '';
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function duplicateCard(id) {
+    var c = cards.find(function(item) { return item.id === id; });
+    if (!c) return;
+    resetForm();
+    document.getElementById('formTitle').textContent = 'COPIANDO TARJETA';
+    document.getElementById('inputMain').value = c.main;
+    for (var i = 0; i < 5; i++) {
+      document.getElementById('inputF' + (i + 1)).value = c.forbidden[i] || '';
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast('MODIFICA Y GUARDA LA COPIA');
+  }
+
+  function deleteCard(id) {
+    cards = cards.filter(function(c) { return c.id !== id; });
+    if (editingId === id) resetForm();
+    saveToStorage();
+    renderCardsList();
+    showToast('TARJETA ELIMINADA');
+  }
+
+  function renderCardsList() {
+    var container = document.getElementById('cardsList');
+    container.innerHTML = '';
+    cards.forEach(function(c) {
+      var div = document.createElement('div');
+      div.className = 'saved-card';
+
+      var info = document.createElement('div');
+      info.className = 'saved-card-info';
+
+      var title = document.createElement('div');
+      title.className = 'saved-card-title';
+      title.textContent = c.main;
+
+      var sub = document.createElement('div');
+      sub.className = 'saved-card-sub';
+      sub.textContent = c.forbidden.join(' - ');
+
+      var meta = document.createElement('div');
+      meta.className = 'saved-card-meta';
+      meta.textContent = 'APARICIONES: ' + (c.count || 0);
+
+      info.appendChild(title);
+      info.appendChild(sub);
+      info.appendChild(meta);
+
+      var actions = document.createElement('div');
+      actions.className = 'saved-card-actions';
+
+      var bEdit = document.createElement('button');
+      bEdit.type = 'button';
+      bEdit.className = 'btn-mini btn-edit';
+      bEdit.textContent = 'EDITAR';
+      bEdit.onclick = function() { editCard(c.id); };
+
+      var bCopy = document.createElement('button');
+      bCopy.type = 'button';
+      bCopy.className = 'btn-mini btn-copy';
+      bCopy.textContent = 'COPIAR';
+      bCopy.onclick = function() { duplicateCard(c.id); };
+
+      var bDel = document.createElement('button');
+      bDel.type = 'button';
+      bDel.className = 'btn-mini btn-del';
+      bDel.textContent = 'BORRAR';
+      bDel.onclick = function() { deleteCard(c.id); };
+
+      actions.appendChild(bEdit);
+      actions.appendChild(bCopy);
+      actions.appendChild(bDel);
+
+      div.appendChild(info);
+      div.appendChild(actions);
+      container.appendChild(div);
+    });
+  }
+
+  function resetCounters() {
+    cards.forEach(function(c) { c.count = 0; });
+    saveToStorage();
+    renderCardsList();
+    showToast('CONTADORES REINICIADOS A 0');
+  }
+
+  function resetGameScores() {
+    pauseTimer();
+    scores = { red: 0, blue: 0 };
+    roundsPlayed = { red: 0, blue: 0 };
+    document.getElementById('scoreRed').textContent = '0';
+    document.getElementById('scoreBlue').textContent = '0';
+    timeLeft = roundDuration;
+    updateTimerDisplay();
+    updateRoundIndicator();
+    showToast('MARCADOR Y RONDAS REINICIADOS');
+  }
+
+  function startDictation(inputId, btn) {
+    var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      showToast('TU NAVEGADOR NO SOPORTA VOZ');
+      return;
+    }
+    var recognition = new SpeechRecognition();
+    recognition.lang = 'es-ES';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    btn.classList.add('listening');
+    recognition.start();
+
+    recognition.onresult = function(event) {
+      var transcript = event.results[0][0].transcript.replace(/\.$/, '').trim().toUpperCase();
+      document.getElementById(inputId).value = transcript;
+    };
+    recognition.onerror = function() { showToast('ERROR AL ESCUCHAR VOZ'); };
+    recognition.onend = function() { btn.classList.remove('listening'); };
+  }
+
+  function exportCSV() {
+    var BOM = String.fromCharCode(0xFEFF);
+    var NL = String.fromCharCode(10);
+    var csv = BOM + 'PALABRA;PROHIBIDA 1;PROHIBIDA 2;PROHIBIDA 3;PROHIBIDA 4;PROHIBIDA 5' + NL;
+    cards.forEach(function(c) {
+      var row = [c.main].concat(c.forbidden).map(function(v) {
+        return '"' + (v || '').replace(/"/g, '""') + '"';
+      }).join(';');
+      csv += row + NL;
+    });
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'tabu_tarjetas.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('CSV EXPORTADO PARA EXCEL');
+  }
+
+  function importCSV(event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var imported = parseCsvText(e.target.result, false);
+      showToast(imported + ' TARJETAS IMPORTADAS');
+      event.target.value = '';
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var stored = loadStorage();
+    if (stored && Array.isArray(stored) && stored.length > 0) {
+      cards = stored;
+      updateCountsUI();
+      renderCardsList();
+      pickNextCard(false);
+    } else {
+      cards = DEFAULT_CARDS.slice();
+      updateCountsUI();
+      renderCardsList();
+      pickNextCard(false);
+      fetchWebCsv(true);
+    }
+
+    document.getElementById('navBtn').addEventListener('click', toggleView);
+    document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
+    document.getElementById('switchTeamBtn').addEventListener('click', switchTeam);
+    document.getElementById('timerToggleBtn').addEventListener('click', toggleTimer);
+    document.getElementById('timeSetting').addEventListener('change', updateSettings);
+    document.getElementById('roundsSetting').addEventListener('change', updateSettings);
+    document.getElementById('btnError').addEventListener('click', function() { handleCardAction('error'); });
+    document.getElementById('btnPass').addEventListener('click', function() { handleCardAction('pass'); });
+    document.getElementById('btnCorrect').addEventListener('click', function() { handleCardAction('correct'); });
+    document.getElementById('saveCardBtn').addEventListener('click', saveCard);
+    document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+    document.getElementById('reloadWebCsvBtn').addEventListener('click', function() { fetchWebCsv(true); });
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+    document.getElementById('resetCountersBtn').addEventListener('click', resetCounters);
+    document.getElementById('resetGameBtn').addEventListener('click', resetGameScores);
+    document.getElementById('csvFileInput').addEventListener('change', importCSV);
+
+    document.querySelectorAll('.btn-mic').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        startDictation(btn.getAttribute('data-target'), btn);
+      });
+    });
+  });
+</script>
+</body>
+</html>
