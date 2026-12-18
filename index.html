@@ -949,7 +949,7 @@
       }
 
       function loadServerCsv(isManualReset) {
-        fetch('tabu_100_palabras.csv?v=' + Date.now())
+        fetch('tabu_palabras.csv?v=' + Date.now())
           .then(function (res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.text();
