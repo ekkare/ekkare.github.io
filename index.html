@@ -3,62 +3,66 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#dc2626" />
   <title>TABÚ - JUEGO POR EQUIPOS</title>
   <style>
     :root {
-      --bg-color: #fef2f2;
-      --primary: #dc2626;
-      --primary-dark: #991b1b;
-      --primary-light: #fee2e2;
-      --accent-border: #fca5a5;
-      --text-main: #111827;
-      --text-muted: #4b5563;
-      --card-bg: #ffffff;
+      --team-primary: #d32f2f;
+      --team-dark: #9a0007;
+      --team-bg: #ffebee;
+      --team-card-border: #ef9a9a;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
     }
 
     body.team-blue {
-      --bg-color: #eff6ff;
-      --primary: #2563eb;
-      --primary-dark: #1e40af;
-      --primary-light: #dbeafe;
-      --accent-border: #93c5fd;
+      --team-primary: #1565c0;
+      --team-dark: #003c8f;
+      --team-bg: #e3f2fd;
+      --team-card-border: #90caf9;
+    }
+
+    body.team-green {
+      --team-primary: #2e7d32;
+      --team-dark: #1b5e20;
+      --team-bg: #e8f5e9;
+      --team-card-border: #a5d6a7;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background-color: var(--bg-color);
+      background-color: var(--team-bg);
       color: var(--text-main);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      transition: background-color 0.25s ease;
+      transition: background-color 0.3s ease;
     }
 
-    /* BARRA SUPERIOR */
+    /* TOP BAR */
     .topbar {
-      background: var(--primary);
+      background-color: var(--team-primary);
       color: #ffffff;
-      padding: 10px 14px;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-      transition: background-color 0.25s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      transition: background-color 0.3s ease;
     }
 
-    .topbar-title {
+    .app-title {
       font-size: 1.25rem;
       font-weight: 900;
-      letter-spacing: 1px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
     }
 
     .topbar-actions {
@@ -68,206 +72,237 @@
 
     .btn-top {
       background: rgba(255, 255, 255, 0.2);
-      color: #ffffff;
+      color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.45);
       border-radius: 8px;
       padding: 7px 10px;
       font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
+      font-weight: 700;
       text-transform: uppercase;
+      cursor: pointer;
     }
 
     .btn-top:active {
       transform: scale(0.96);
     }
 
-    /* CONTENEDORES DE VISTA */
-    .view {
-      display: none;
-      flex: 1;
-      flex-direction: column;
-      padding: 10px 12px 14px;
-      max-width: 540px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .view.active {
-      display: flex;
-    }
-
-    /* MARCADOR Y EQUIPO */
-    .score-panel {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .team-box {
+    /* SCORE & TURN BAR */
+    .team-panel {
       background: #ffffff;
+      margin: 10px 10px 0 10px;
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .scoreboard.three-teams {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .score-box {
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 8px 6px;
       text-align: center;
-      border: 3px solid transparent;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      border: 2px solid transparent;
+      transition: all 0.25s ease;
     }
 
-    .team-box.red.active-turn {
-      border-color: #dc2626;
-      background: #fee2e2;
+    .score-box.red {
+      background: #ffebee;
+      color: #b71c1c;
     }
 
-    .team-box.blue.active-turn {
-      border-color: #2563eb;
-      background: #dbeafe;
+    .score-box.blue {
+      background: #e3f2fd;
+      color: #0d47a1;
     }
 
-    .team-label {
-      font-size: 0.75rem;
+    .score-box.green {
+      background: #e8f5e9;
+      color: #1b5e20;
+    }
+
+    .score-box.active {
+      border-color: currentColor;
+      transform: scale(1.02);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .score-label {
+      font-size: 0.72rem;
       font-weight: 800;
       text-transform: uppercase;
+      display: block;
     }
 
-    .team-box.red .team-label { color: #dc2626; }
-    .team-box.blue .team-label { color: #2563eb; }
-
-    .team-score {
+    .score-val {
       font-size: 1.5rem;
       font-weight: 900;
       line-height: 1.1;
     }
 
-    .team-rounds {
-      font-size: 0.72rem;
-      color: var(--text-muted);
+    .score-rounds {
+      font-size: 0.68rem;
       font-weight: 700;
+      opacity: 0.85;
+      display: block;
+      margin-top: 2px;
     }
 
-    /* BOTÓN GRANDE CAMBIAR EQUIPO */
     .btn-switch-team {
       width: 100%;
-      background: var(--primary);
+      background-color: var(--team-primary);
       color: #ffffff;
       border: none;
       border-radius: 12px;
       padding: 13px 12px;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       cursor: pointer;
-      margin-bottom: 8px;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
-      transition: background-color 0.25s ease, transform 0.1s ease;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+      transition: background-color 0.3s ease;
     }
 
     .btn-switch-team:active {
       transform: scale(0.98);
     }
 
-    /* CONTROLES DE TIEMPO Y RONDAS */
-    .controls-bar {
+    /* TIMER & SETTINGS BAR */
+    .timer-bar {
       background: #ffffff;
-      border: 1px solid var(--accent-border);
-      border-radius: 10px;
+      margin: 8px 10px 0 10px;
+      border-radius: 14px;
       padding: 8px 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
+      gap: 8px;
+    }
+
+    .config-group {
+      display: flex;
       align-items: center;
       gap: 6px;
-      margin-bottom: 10px;
       flex-wrap: wrap;
     }
 
-    .param-group {
+    .config-item {
       display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.78rem;
-      font-weight: 800;
+      flex-direction: column;
+      background: #f3f4f6;
+      padding: 4px 8px;
+      border-radius: 8px;
     }
 
-    .param-group input {
-      width: 48px;
-      padding: 4px;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      text-align: center;
+    .config-item label {
+      font-size: 0.62rem;
       font-weight: 800;
-      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .config-item input, .config-item select {
+      border: none;
+      background: transparent;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+      width: 54px;
+      outline: none;
+    }
+
+    .config-item select {
+      width: 86px;
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
     }
 
     .timer-display {
-      font-size: 1.45rem;
+      font-size: 1.55rem;
       font-weight: 900;
-      color: var(--primary);
-      min-width: 64px;
-      text-align: center;
       font-variant-numeric: tabular-nums;
+      color: var(--team-primary);
+      min-width: 56px;
+      text-align: center;
     }
 
-    .timer-display.warning {
-      animation: pulse 0.6s infinite alternate;
+    .timer-display.low {
+      color: #d32f2f;
+      animation: pulse 0.7s infinite alternate;
     }
 
     @keyframes pulse {
       from { transform: scale(1); }
-      to { transform: scale(1.12); color: #b91c1c; }
+      to { transform: scale(1.1); }
     }
 
     .btn-timer {
-      background: var(--primary);
-      color: #ffffff;
+      background: var(--team-primary);
+      color: #fff;
       border: none;
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 0.8rem;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
       font-weight: 800;
-      cursor: pointer;
       text-transform: uppercase;
+      cursor: pointer;
     }
 
     .btn-timer.secondary {
-      background: #e5e7eb;
-      color: #111827;
+      background: #4b5563;
     }
 
-    /* TARJETA DE JUEGO */
-    .game-card {
+    /* MAIN TABU CARD AREA */
+    .game-area {
       flex: 1;
-      background: var(--card-bg);
-      border: 3px solid var(--primary);
-      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .card-container {
+      background: #ffffff;
+      border: 4px solid var(--team-card-border);
+      border-radius: 20px;
+      flex: 1;
+      min-height: 260px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
-      margin-bottom: 12px;
-      min-height: 280px;
-      transition: border-color 0.25s ease;
+      position: relative;
+      transition: border-color 0.3s ease;
     }
 
     .card-header {
-      background: var(--primary);
+      background-color: var(--team-primary);
       color: #ffffff;
-      padding: 18px 14px;
+      padding: 16px 14px;
       text-align: center;
-      position: relative;
-      transition: background-color 0.25s ease;
+      transition: background-color 0.3s ease;
     }
 
-    .card-meta {
-      font-size: 0.7rem;
-      opacity: 0.85;
-      font-weight: 700;
-      margin-bottom: 4px;
-      letter-spacing: 0.5px;
-    }
-
-    .main-word {
-      font-size: 2rem;
+    .card-main-word {
+      font-size: clamp(1.7rem, 7.5vw, 2.6rem);
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 1px;
@@ -286,11 +321,11 @@
 
     .forbidden-item {
       text-align: center;
-      font-size: 1.3rem;
+      font-size: clamp(1.15rem, 5vw, 1.55rem);
       font-weight: 800;
       text-transform: uppercase;
       color: #1f2937;
-      padding: 8px 6px;
+      padding: 6px 8px;
       border-bottom: 1px dashed #e5e7eb;
       letter-spacing: 0.5px;
     }
@@ -299,20 +334,61 @@
       border-bottom: none;
     }
 
-    /* BOTONES INFERIORES DE ACCIÓN */
-    .action-buttons {
+    .card-meta {
+      text-align: center;
+      padding-bottom: 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .card-overlay-msg {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.95);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 5;
+    }
+
+    .card-overlay-msg.visible {
+      display: flex;
+    }
+
+    .overlay-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--team-primary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .overlay-sub {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    /* BOTTOM ACTION BUTTONS */
+    .bottom-controls {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
       gap: 10px;
-      height: 76px;
+      padding: 0 10px 12px 10px;
     }
 
     .btn-action {
       border: none;
-      border-radius: 14px;
+      border-radius: 16px;
+      padding: 16px 8px;
       color: #ffffff;
       font-weight: 900;
-      font-size: 0.85rem;
+      font-size: 0.95rem;
       text-transform: uppercase;
       display: flex;
       flex-direction: column;
@@ -320,128 +396,153 @@
       justify-content: center;
       gap: 4px;
       cursor: pointer;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
-      transition: transform 0.1s ease, opacity 0.2s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
     }
 
-    .btn-action:active:not(:disabled) {
-      transform: scale(0.95);
+    .btn-action:active {
+      transform: scale(0.96);
     }
 
-    .btn-action:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-action svg {
-      width: 28px;
-      height: 28px;
-      stroke-width: 3;
+    .btn-action .icon {
+      font-size: 1.6rem;
+      line-height: 1;
     }
 
     .btn-error {
-      background-color: #dc2626;
+      background-color: #d32f2f;
     }
 
     .btn-pass {
-      background-color: #2563eb;
+      background-color: #1976d2;
     }
 
     .btn-correct {
-      background-color: #16a34a;
+      background-color: #2e7d32;
     }
 
-    /* VISTA GESTIÓN DE TARJETAS */
+    /* MANAGE VIEW */
+    .manage-view {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .manage-view.active {
+      display: flex;
+    }
+
     .panel-box {
       background: #ffffff;
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-      border: 1px solid #e5e7eb;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .panel-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .panel-title {
       font-size: 1rem;
       font-weight: 900;
       text-transform: uppercase;
-      color: var(--primary);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
+      color: var(--team-primary);
+    }
+
+    .btn-voice-all {
+      background: #111827;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-voice-all.listening {
+      background: #d32f2f;
+      animation: pulse 0.6s infinite alternate;
     }
 
     .form-row {
       display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
     }
 
-    .form-row input {
+    .input-with-mic {
+      display: flex;
+      gap: 6px;
+    }
+
+    .input-with-mic input {
       flex: 1;
-      padding: 9px 10px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
+      padding: 10px 12px;
+      border: 2px solid #d1d5db;
+      border-radius: 10px;
       font-size: 0.9rem;
       font-weight: 700;
       text-transform: uppercase;
     }
 
-    .form-row input.main-input {
-      border: 2px solid var(--primary);
-      background: var(--primary-light);
+    .input-with-mic input.main-input {
+      border-color: var(--team-primary);
+      background: #fffafa;
     }
 
     .btn-mic {
-      background: #f3f4f6;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      width: 42px;
+      background: #374151;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 13px;
       font-size: 1.1rem;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .btn-mic.listening {
-      background: #fee2e2;
-      border-color: #dc2626;
-      animation: pulse 0.5s infinite alternate;
+      background: #d32f2f;
+      animation: pulse 0.6s infinite alternate;
     }
 
     .form-buttons {
       display: flex;
       gap: 8px;
-      margin-top: 10px;
     }
 
-    .btn-primary-full {
+    .btn-primary {
       flex: 1;
-      background: var(--primary);
-      color: #ffffff;
+      background: var(--team-primary);
+      color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 11px;
-      font-weight: 900;
-      font-size: 0.9rem;
+      padding: 12px;
+      font-weight: 800;
       text-transform: uppercase;
       cursor: pointer;
     }
 
-    .btn-cancel {
+    .btn-secondary {
       background: #6b7280;
-      color: #ffffff;
+      color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 11px 14px;
+      padding: 12px 14px;
       font-weight: 800;
-      font-size: 0.85rem;
       text-transform: uppercase;
       cursor: pointer;
-      display: none;
     }
 
     .tools-grid {
@@ -452,15 +553,15 @@
 
     .btn-tool {
       background: #f3f4f6;
-      color: #111827;
+      color: #1f2937;
       border: 1px solid #d1d5db;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 10px 8px;
       font-size: 0.78rem;
       font-weight: 800;
       text-transform: uppercase;
-      cursor: pointer;
       text-align: center;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -468,159 +569,99 @@
       gap: 2px;
     }
 
-    .btn-tool.full-span {
-      grid-column: span 2;
-    }
-
     .btn-tool small {
       font-size: 0.65rem;
-      font-weight: 700;
-      opacity: 0.85;
+      font-weight: 600;
+      color: #4b5563;
       text-transform: none;
     }
 
-    .btn-tool.blue {
-      background: #dbeafe;
-      border-color: #93c5fd;
-      color: #1e40af;
-    }
-
-    .btn-tool.green {
-      background: #dcfce7;
-      border-color: #86efac;
-      color: #166534;
-    }
-
-    .btn-tool.warn {
-      background: #fef3c7;
-      border-color: #fcd34d;
-      color: #92400e;
-    }
-
-    .btn-tool.danger {
-      background: #fee2e2;
-      border-color: #fca5a5;
-      color: #991b1b;
-    }
-
-    /* BUSCADOR DE TARJETAS */
-    .search-box {
-      position: relative;
-      margin-bottom: 10px;
-      display: flex;
-      gap: 6px;
-    }
-
-    .search-box input {
-      flex: 1;
+    .search-input {
+      width: 100%;
       padding: 10px 12px;
-      border: 2px solid var(--accent-border);
+      border: 2px solid #d1d5db;
       border-radius: 10px;
       font-size: 0.9rem;
       font-weight: 700;
       text-transform: uppercase;
-      background: #f9fafb;
+      margin-bottom: 10px;
     }
 
-    .search-box input:focus {
-      outline: none;
-      border-color: var(--primary);
-      background: #ffffff;
-    }
-
-    .btn-clear-search {
-      background: #e5e7eb;
-      border: none;
-      border-radius: 10px;
-      padding: 0 12px;
-      font-weight: 900;
-      font-size: 0.85rem;
-      cursor: pointer;
-      color: #374151;
-    }
-
-    /* LISTA DE TARJETAS */
-    .cards-list {
+    .word-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 400px;
+      max-height: 360px;
       overflow-y: auto;
     }
 
-    .saved-card-item {
+    .word-item {
       border: 1px solid #e5e7eb;
       border-radius: 10px;
       padding: 10px;
-      background: #f9fafb;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      background: #f9fafb;
     }
 
-    .saved-card-info {
-      flex: 1;
-      min-width: 0;
+    .word-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
 
-    .saved-card-word {
+    .word-item-main {
       font-weight: 900;
       font-size: 0.95rem;
-      color: var(--primary);
       text-transform: uppercase;
     }
 
-    .saved-card-forbidden {
-      font-size: 0.76rem;
+    .word-item-sub {
+      font-size: 0.74rem;
+      font-weight: 700;
       color: #4b5563;
       text-transform: uppercase;
-      margin-top: 2px;
-      word-break: break-word;
     }
 
-    .saved-card-count {
-      display: inline-block;
-      margin-top: 4px;
+    .word-item-count {
       font-size: 0.68rem;
       font-weight: 800;
-      background: #e5e7eb;
-      padding: 2px 6px;
-      border-radius: 6px;
-      color: #374151;
+      color: #6b7280;
     }
 
-    .saved-card-actions {
+    .word-item-actions {
       display: flex;
       gap: 4px;
     }
 
     .btn-mini {
       border: none;
-      border-radius: 6px;
+      border-radius: 7px;
       padding: 6px 8px;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       font-weight: 800;
       cursor: pointer;
-      text-transform: uppercase;
+      color: #fff;
     }
 
-    .btn-mini.edit { background: #dbeafe; color: #1e40af; }
-    .btn-mini.copy { background: #fef3c7; color: #92400e; }
-    .btn-mini.del  { background: #fee2e2; color: #991b1b; }
+    .btn-edit { background: #2563eb; }
+    .btn-copy { background: #059669; }
+    .btn-del { background: #dc2626; }
 
     .toast {
       position: fixed;
-      bottom: 90px;
+      bottom: 84px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(17, 24, 39, 0.94);
-      color: #ffffff;
+      background: #111827;
+      color: #fff;
       padding: 10px 16px;
-      border-radius: 10px;
+      border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 700;
-      z-index: 999;
+      z-index: 100;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
@@ -633,141 +674,155 @@
     }
   </style>
 </head>
-<body>
+<body class="team-red">
 
-  <!-- BARRA SUPERIOR -->
+  <!-- TOP BAR -->
   <header class="topbar">
-    <div class="topbar-title">TABÚ</div>
+    <div class="app-title">TABÚ</div>
     <div class="topbar-actions">
       <button type="button" class="btn-top" id="btnFullscreen">PANTALLA COMPLETA</button>
-      <button type="button" class="btn-top" id="btnToggleView">TARJETAS (0)</button>
+      <button type="button" class="btn-top" id="btnToggleManage">TARJETAS (<span id="cardCountBadge">0</span>)</button>
     </div>
   </header>
 
-  <!-- VISTA 1: JUEGO -->
-  <main id="viewGame" class="view active">
-    <div class="score-panel">
-      <div class="team-box red active-turn" id="boxTeamRed">
-        <div class="team-label">EQUIPO ROJO</div>
-        <div class="team-score" id="scoreRed">0</div>
-        <div class="team-rounds" id="roundsRed">RONDA 0 / 3</div>
+  <!-- GAME VIEW -->
+  <main class="game-view" id="gameView" style="display:flex; flex-direction:column; flex:1;">
+    <section class="team-panel">
+      <div class="scoreboard" id="scoreboard">
+        <div class="score-box red active" id="boxRed">
+          <span class="score-label">EQUIPO ROJO</span>
+          <span class="score-val" id="scoreRed">0</span>
+          <span class="score-rounds" id="roundsRed">RONDA 0 / 3</span>
+        </div>
+        <div class="score-box blue" id="boxBlue">
+          <span class="score-label">EQUIPO AZUL</span>
+          <span class="score-val" id="scoreBlue">0</span>
+          <span class="score-rounds" id="roundsBlue">RONDA 0 / 3</span>
+        </div>
+        <div class="score-box green" id="boxGreen" style="display:none;">
+          <span class="score-label">EQUIPO VERDE</span>
+          <span class="score-val" id="scoreGreen">0</span>
+          <span class="score-rounds" id="roundsGreen">RONDA 0 / 3</span>
+        </div>
       </div>
-      <div class="team-box blue" id="boxTeamBlue">
-        <div class="team-label">EQUIPO AZUL</div>
-        <div class="team-score" id="scoreBlue">0</div>
-        <div class="team-rounds" id="roundsBlue">RONDA 0 / 3</div>
-      </div>
-    </div>
 
-    <button type="button" class="btn-switch-team" id="btnSwitchTeam">
-      TURNO: EQUIPO ROJO (CAMBIAR EQUIPO)
-    </button>
-
-    <div class="controls-bar">
-      <div class="param-group">
-        <label for="inputTime">SEG:</label>
-        <input type="number" id="inputTime" value="60" min="10" max="300" />
-      </div>
-      <div class="param-group">
-        <label for="inputMaxRounds">RONDAS:</label>
-        <input type="number" id="inputMaxRounds" value="3" min="1" max="50" />
-      </div>
-      <div class="timer-display" id="timerDisplay">01:00</div>
-      <div style="display:flex; gap:4px;">
-        <button type="button" class="btn-timer" id="btnStartTimer">INICIAR</button>
-        <button type="button" class="btn-timer secondary" id="btnResetMatch" title="Reiniciar marcador">↺</button>
-      </div>
-    </div>
-
-    <div class="game-card" id="gameCard">
-      <div class="card-header">
-        <div class="card-meta" id="cardMeta">TARJETA LISTA</div>
-        <div class="main-word" id="mainWord">PULSA INICIAR</div>
-      </div>
-      <ul class="forbidden-list" id="forbiddenList">
-        <li class="forbidden-item">PALABRA PROHIBIDA 1</li>
-        <li class="forbidden-item">PALABRA PROHIBIDA 2</li>
-        <li class="forbidden-item">PALABRA PROHIBIDA 3</li>
-        <li class="forbidden-item">PALABRA PROHIBIDA 4</li>
-        <li class="forbidden-item">PALABRA PROHIBIDA 5</li>
-      </ul>
-    </div>
-
-    <div class="action-buttons">
-      <button type="button" class="btn-action btn-error" id="btnError" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-        ERROR
+      <button type="button" class="btn-switch-team" id="btnSwitchTeam">
+        TURNO: EQUIPO ROJO (CAMBIAR EQUIPO)
       </button>
+    </section>
 
-      <button type="button" class="btn-action btn-pass" id="btnPass" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-          <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-        PASO
-      </button>
+    <section class="timer-bar">
+      <div class="config-group">
+        <div class="config-item">
+          <label for="selectTeamCount">EQUIPOS</label>
+          <select id="selectTeamCount">
+            <option value="2" selected>2 EQUIPOS</option>
+            <option value="3">3 EQUIPOS</option>
+          </select>
+        </div>
+        <div class="config-item">
+          <label for="inputTime">SEG</label>
+          <input type="number" id="inputTime" min="10" max="600" value="60" />
+        </div>
+        <div class="config-item">
+          <label for="inputMaxRounds">RONDAS</label>
+          <input type="number" id="inputMaxRounds" min="1" max="50" value="3" />
+        </div>
+      </div>
 
-      <button type="button" class="btn-action btn-correct" id="btnCorrect" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-        ACERTADA
+      <div class="timer-controls">
+        <div class="timer-display" id="timerDisplay">01:00</div>
+        <button type="button" class="btn-timer" id="btnStartPause">INICIAR</button>
+        <button type="button" class="btn-timer secondary" id="btnResetMatch" title="Reiniciar partida">↺</button>
+      </div>
+    </section>
+
+    <section class="game-area">
+      <div class="card-container" id="cardContainer">
+        <div class="card-header">
+          <div class="card-main-word" id="cardMainWord">TARJETA LISTA</div>
+        </div>
+        <ul class="forbidden-list" id="forbiddenList">
+          <li class="forbidden-item">PALABRA PROHIBIDA 1</li>
+          <li class="forbidden-item">PALABRA PROHIBIDA 2</li>
+          <li class="forbidden-item">PALABRA PROHIBIDA 3</li>
+          <li class="forbidden-item">PALABRA PROHIBIDA 4</li>
+          <li class="forbidden-item">PALABRA PROHIBIDA 5</li>
+        </ul>
+        <div class="card-meta" id="cardMeta">APARICIONES: 0</div>
+
+        <div class="card-overlay-msg" id="cardOverlay">
+          <div class="overlay-title" id="overlayTitle">¡TIEMPO AGOTADO!</div>
+          <div class="overlay-sub" id="overlaySub">PULSA "CAMBIAR EQUIPO" PARA EL SIGUIENTE TURNO</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom-controls">
+      <button type="button" class="btn-action btn-error" id="btnError">
+        <span class="icon">✖</span>
+        <span>ERROR</span>
       </button>
-    </div>
+      <button type="button" class="btn-action btn-pass" id="btnPass">
+        <span class="icon">➡</span>
+        <span>PASO</span>
+      </button>
+      <button type="button" class="btn-action btn-correct" id="btnCorrect">
+        <span class="icon">✔</span>
+        <span>ACERTADA</span>
+      </button>
+    </section>
   </main>
 
-  <!-- VISTA 2: GESTIÓN DE TARJETAS -->
-  <section id="viewManage" class="view">
+  <!-- MANAGE CARDS VIEW -->
+  <section class="manage-view" id="manageView">
     <div class="panel-box">
-      <div class="panel-title">
-        <span id="formModeTitle">AÑADIR NUEVA TARJETA</span>
-        <button type="button" class="btn-mini copy" id="btnVoiceAll">🎤 DICTAR TODAS</button>
-      </div>
-
-      <div class="form-row">
-        <input type="text" id="fieldMain" class="main-input" placeholder="PALABRA A ADIVINAR" />
-        <button type="button" class="btn-mic" data-target="fieldMain" title="Dictar por voz">🎤</button>
+      <div class="panel-header-row">
+        <div class="panel-title" id="formTitle">AÑADIR NUEVA TARJETA</div>
+        <button type="button" class="btn-voice-all" id="btnDictateAll">🎤 DICTAR TODAS</button>
       </div>
       <div class="form-row">
-        <input type="text" id="fieldF1" placeholder="PALABRA PROHIBIDA 1" />
-        <button type="button" class="btn-mic" data-target="fieldF1" title="Dictar por voz">🎤</button>
+        <div class="input-with-mic">
+          <input type="text" class="main-input" id="inputMain" placeholder="PALABRA A ADIVINAR..." />
+          <button type="button" class="btn-mic" id="micMain" title="Dictar palabra principal">🎤</button>
+        </div>
+        <div class="input-with-mic">
+          <input type="text" id="inputF1" placeholder="PALABRA PROHIBIDA 1" />
+          <button type="button" class="btn-mic" id="micF1" title="Dictar prohibida 1">🎤</button>
+        </div>
+        <div class="input-with-mic">
+          <input type="text" id="inputF2" placeholder="PALABRA PROHIBIDA 2" />
+          <button type="button" class="btn-mic" id="micF2" title="Dictar prohibida 2">🎤</button>
+        </div>
+        <div class="input-with-mic">
+          <input type="text" id="inputF3" placeholder="PALABRA PROHIBIDA 3" />
+          <button type="button" class="btn-mic" id="micF3" title="Dictar prohibida 3">🎤</button>
+        </div>
+        <div class="input-with-mic">
+          <input type="text" id="inputF4" placeholder="PALABRA PROHIBIDA 4" />
+          <button type="button" class="btn-mic" id="micF4" title="Dictar prohibida 4">🎤</button>
+        </div>
+        <div class="input-with-mic">
+          <input type="text" id="inputF5" placeholder="PALABRA PROHIBIDA 5" />
+          <button type="button" class="btn-mic" id="micF5" title="Dictar prohibida 5">🎤</button>
+        </div>
       </div>
-      <div class="form-row">
-        <input type="text" id="fieldF2" placeholder="PALABRA PROHIBIDA 2" />
-        <button type="button" class="btn-mic" data-target="fieldF2" title="Dictar por voz">🎤</button>
-      </div>
-      <div class="form-row">
-        <input type="text" id="fieldF3" placeholder="PALABRA PROHIBIDA 3" />
-        <button type="button" class="btn-mic" data-target="fieldF3" title="Dictar por voz">🎤</button>
-      </div>
-      <div class="form-row">
-        <input type="text" id="fieldF4" placeholder="PALABRA PROHIBIDA 4" />
-        <button type="button" class="btn-mic" data-target="fieldF4" title="Dictar por voz">🎤</button>
-      </div>
-      <div class="form-row">
-        <input type="text" id="fieldF5" placeholder="PALABRA PROHIBIDA 5" />
-        <button type="button" class="btn-mic" data-target="fieldF5" title="Dictar por voz">🎤</button>
-      </div>
-
       <div class="form-buttons">
-        <button type="button" class="btn-primary-full" id="btnSaveCard">GUARDAR TARJETA</button>
-        <button type="button" class="btn-cancel" id="btnCancelEdit">CANCELAR</button>
+        <button type="button" class="btn-primary" id="btnSaveCard">GUARDAR TARJETA</button>
+        <button type="button" class="btn-secondary" id="btnCancelEdit" style="display:none;">CANCELAR</button>
       </div>
     </div>
 
     <div class="panel-box">
-      <div class="panel-title">IMPORTAR / EXPORTAR Y CONTADORES</div>
+      <div class="panel-title" style="margin-bottom:10px;">IMPORTAR / EXPORTAR Y CONTADORES</div>
       <div class="tools-grid">
-        <label class="btn-tool green" for="inputCsvFile">
+        <label class="btn-tool" for="fileImportCsv">
           <span>📥 IMPORTAR CSV LOCAL</span>
           <small>(Añade solo las nuevas)</small>
         </label>
-        <input type="file" id="inputCsvFile" accept=".csv,.txt,text/csv,text/plain" style="display:none;" />
+        <input type="file" id="fileImportCsv" accept=".csv,.txt" style="display:none;" />
 
-        <button type="button" class="btn-tool blue" id="btnReloadServerCsv">
+        <button type="button" class="btn-tool" id="btnReloadServer">
           <span>🌐 RECARGAR CSV SERVIDOR</span>
           <small>(Resetea y carga del servidor)</small>
         </button>
@@ -777,12 +832,12 @@
           <small>(Descarga mazo actual)</small>
         </button>
 
-        <button type="button" class="btn-tool warn" id="btnResetCounts">
+        <button type="button" class="btn-tool" id="btnResetCounts">
           <span>🔄 REINICIAR CONTADOR</span>
           <small>(Pone apariciones a 0)</small>
         </button>
 
-        <button type="button" class="btn-tool danger full-span" id="btnRemoveDuplicates">
+        <button type="button" class="btn-tool" id="btnDedupe" style="grid-column: span 2;">
           <span>🧹 ELIMINAR DUPLICADAS</span>
           <small>(Limpia palabras repetidas en el mazo actual)</small>
         </button>
@@ -790,16 +845,12 @@
     </div>
 
     <div class="panel-box">
-      <div class="panel-title">
-        <span>MAZO GUARDADO (<span id="listCount">0</span>)</span>
+      <div class="panel-header-row">
+        <div class="panel-title">MAZO GUARDADO (<span id="listCountLabel">0</span>)</div>
+        <button type="button" class="btn-secondary" id="btnCloseManageBottom" style="padding:6px 10px; font-size:0.8rem;">✕</button>
       </div>
-
-      <div class="search-box">
-        <input type="text" id="inputSearchCard" placeholder="🔍 BUSCAR POR PALABRA..." />
-        <button type="button" class="btn-clear-search" id="btnClearSearch" title="Limpiar búsqueda">✕</button>
-      </div>
-
-      <div class="cards-list" id="cardsList"></div>
+      <input type="text" class="search-input" id="searchInput" placeholder="🔍 BUSCAR POR PALABRA..." />
+      <div class="word-list" id="wordList"></div>
     </div>
   </section>
 
@@ -807,60 +858,114 @@
 
   <script>
     (function () {
-      var STORAGE_KEY = 'tabu_cards_v4';
-      var DEFAULT_CARDS = [
-        { id: 'c1', word: 'PERRO', forbidden: ['ANIMAL', 'LADRAR', 'MASCOTA', 'GATO', 'HUESO'], count: 0 },
-        { id: 'c2', word: 'PLAYA', forbidden: ['MAR', 'ARENA', 'VERANO', 'SOL', 'TOALLA'], count: 0 },
-        { id: 'c3', word: 'FÚTBOL', forbidden: ['BALÓN', 'GOL', 'PORTERÍA', 'DEPORTE', 'EQUIPO'], count: 0 },
-        { id: 'c4', word: 'PIZZA', forbidden: ['QUESO', 'TOMATE', 'ITALIA', 'HORNO', 'MASA'], count: 0 },
-        { id: 'c5', word: 'COLEGIO', forbidden: ['ESTUDIAR', 'PROFESOR', 'CLASE', 'ALUMNO', 'DEBERES'], count: 0 }
+      const STORAGE_KEY = 'tabu_cards_v4';
+      const SERVER_CSV_PATH = './tabu_100_palabras.csv';
+
+      const DEFAULT_CARDS = [
+        { id: 1, word: 'PERRO', forbidden: ['ANIMAL', 'LADRAR', 'MASCOTA', 'GATO', 'HUESO'], count: 0 },
+        { id: 2, word: 'PIZZA', forbidden: ['QUESO', 'ITALIA', 'MASA', 'TOMATE', 'HORNO'], count: 0 },
+        { id: 3, word: 'FÚTBOL', forbidden: ['BALÓN', 'GOL', 'PORTERÍA', 'DEPORTE', 'EQUIPO'], count: 0 },
+        { id: 4, word: 'PLAYA', forbidden: ['MAR', 'ARENA', 'SOL', 'VERANO', 'BAÑADOR'], count: 0 },
+        { id: 5, word: 'COLEGIO', forbidden: ['ESTUDIAR', 'PROFESOR', 'CLASE', 'ALUMNO', 'DEBERES'], count: 0 }
       ];
 
-      var cards = [];
-      var currentTeam = 'red';
-      var scores = { red: 0, blue: 0 };
-      var roundsPlayed = { red: 0, blue: 0 };
-      var timerSeconds = 60;
-      var timerInterval = null;
-      var isRunning = false;
-      var currentCard = null;
-      var editingCardId = null;
-      var searchQuery = '';
+      let cards = [];
+      let currentCard = null;
+      let editingId = null;
+
+      let teamCount = 2;
+      let activeTeam = 'red'; // 'red', 'blue', 'green'
+      let scores = { red: 0, blue: 0, green: 0 };
+      let roundsPlayed = { red: 0, blue: 0, green: 0 };
+
+      let roundDuration = 60;
+      let maxRounds = 3;
+      let timeLeft = 60;
+      let timerInterval = null;
+      let isRunning = false;
+
+      // DOM refs
+      const body = document.body;
+      const gameView = document.getElementById('gameView');
+      const manageView = document.getElementById('manageView');
+      const btnToggleManage = document.getElementById('btnToggleManage');
+      const btnCloseManageBottom = document.getElementById('btnCloseManageBottom');
+      const cardCountBadge = document.getElementById('cardCountBadge');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+
+      const scoreboard = document.getElementById('scoreboard');
+      const boxRed = document.getElementById('boxRed');
+      const boxBlue = document.getElementById('boxBlue');
+      const boxGreen = document.getElementById('boxGreen');
+      const scoreRed = document.getElementById('scoreRed');
+      const scoreBlue = document.getElementById('scoreBlue');
+      const scoreGreen = document.getElementById('scoreGreen');
+      const roundsRed = document.getElementById('roundsRed');
+      const roundsBlue = document.getElementById('roundsBlue');
+      const roundsGreen = document.getElementById('roundsGreen');
+      const btnSwitchTeam = document.getElementById('btnSwitchTeam');
+
+      const selectTeamCount = document.getElementById('selectTeamCount');
+      const inputTime = document.getElementById('inputTime');
+      const inputMaxRounds = document.getElementById('inputMaxRounds');
+      const timerDisplay = document.getElementById('timerDisplay');
+      const btnStartPause = document.getElementById('btnStartPause');
+      const btnResetMatch = document.getElementById('btnResetMatch');
+
+      const cardMainWord = document.getElementById('cardMainWord');
+      const forbiddenList = document.getElementById('forbiddenList');
+      const cardMeta = document.getElementById('cardMeta');
+      const cardOverlay = document.getElementById('cardOverlay');
+      const overlayTitle = document.getElementById('overlayTitle');
+      const overlaySub = document.getElementById('overlaySub');
+
+      const btnError = document.getElementById('btnError');
+      const btnPass = document.getElementById('btnPass');
+      const btnCorrect = document.getElementById('btnCorrect');
+
+      const formTitle = document.getElementById('formTitle');
+      const btnDictateAll = document.getElementById('btnDictateAll');
+      const inputMain = document.getElementById('inputMain');
+      const fInputs = [
+        document.getElementById('inputF1'),
+        document.getElementById('inputF2'),
+        document.getElementById('inputF3'),
+        document.getElementById('inputF4'),
+        document.getElementById('inputF5')
+      ];
+      const fMics = [
+        document.getElementById('micF1'),
+        document.getElementById('micF2'),
+        document.getElementById('micF3'),
+        document.getElementById('micF4'),
+        document.getElementById('micF5')
+      ];
+      const micMain = document.getElementById('micMain');
+      const btnSaveCard = document.getElementById('btnSaveCard');
+      const btnCancelEdit = document.getElementById('btnCancelEdit');
+
+      const fileImportCsv = document.getElementById('fileImportCsv');
+      const btnReloadServer = document.getElementById('btnReloadServer');
+      const btnExportCsv = document.getElementById('btnExportCsv');
+      const btnResetCounts = document.getElementById('btnResetCounts');
+      const btnDedupe = document.getElementById('btnDedupe');
+
+      const searchInput = document.getElementById('searchInput');
+      const wordList = document.getElementById('wordList');
+      const listCountLabel = document.getElementById('listCountLabel');
+      const toast = document.getElementById('toast');
 
       function showToast(msg) {
-        var t = document.getElementById('toast');
-        t.textContent = msg;
-        t.classList.add('show');
-        clearTimeout(t._timer);
-        t._timer = setTimeout(function () {
-          t.classList.remove('show');
-        }, 3000);
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(function () {
+          toast.classList.remove('show');
+        }, 2600);
       }
 
-      function saveCards() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
-        } catch (e) {}
-        updateCountersUI();
-      }
-
-      function loadCardsFromStorage() {
-        try {
-          var raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            var parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              cards = parsed;
-              return true;
-            }
-          }
-        } catch (e) {}
-        cards = JSON.parse(JSON.stringify(DEFAULT_CARDS));
-        return false;
-      }
-
-      function normalizeStr(s) {
-        return String(s || '')
+      function normalizeKey(str) {
+        return String(str || '')
           .trim()
           .toUpperCase()
           .normalize('NFD')
@@ -868,732 +973,657 @@
           .replace(/\s+/g, ' ');
       }
 
-      function wordExistsInDeck(word, excludeId) {
-        var targetNorm = normalizeStr(word);
-        if (!targetNorm) return false;
-        for (var i = 0; i < cards.length; i++) {
-          if (excludeId && cards[i].id === excludeId) continue;
-          if (normalizeStr(cards[i].word) === targetNorm) {
-            return true;
+      function saveCards() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+        } catch (e) {}
+        cardCountBadge.textContent = cards.length;
+        listCountLabel.textContent = cards.length;
+      }
+
+      function loadCardsFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              cards = parsed;
+              return true;
+            }
           }
-        }
+        } catch (e) {}
         return false;
       }
 
-      function deduplicateDeck(list) {
-        var seen = Object.create(null);
-        var unique = [];
-        var removedCount = 0;
-        for (var i = 0; i < list.length; i++) {
-          var norm = normalizeStr(list[i].word);
-          if (!norm || seen[norm]) {
-            removedCount++;
-          } else {
-            seen[norm] = true;
-            unique.push(list[i]);
-          }
-        }
-        return { unique: unique, removed: removedCount };
-      }
-
       function parseCsvText(text) {
-        var clean = text.replace(/^\uFEFF/, '');
-        var lines = clean.split(/\r?\n/);
-        var imported = [];
-
-        for (var i = 0; i < lines.length; i++) {
-          var line = lines[i].trim();
-          if (!line) continue;
-
-          var sep = line.indexOf(';') !== -1 ? ';' : ',';
-          var cols = [];
-          var cur = '';
-          var inQuotes = false;
-
-          for (var c = 0; c < line.length; c++) {
-            var ch = line[c];
-            if (ch === '"') {
-              if (inQuotes && line[c + 1] === '"') {
-                cur += '"';
-                c++;
-              } else {
-                inQuotes = !inQuotes;
-              }
-            } else if (ch === sep && !inQuotes) {
-              cols.push(cur.trim());
-              cur = '';
-            } else {
-              cur += ch;
-            }
+        const clean = text.replace(/^\uFEFF/, '');
+        const lines = clean.split(/\r?\n/).filter(function (l) { return l.trim().length > 0; });
+        const result = [];
+        lines.forEach(function (line, idx) {
+          const sep = line.indexOf(';') !== -1 ? ';' : ',';
+          const parts = line.split(sep).map(function (cell) {
+            return cell.trim().replace(/^"|"$/g, '').replace(/""/g, '"').trim();
+          });
+          if (!parts[0]) return;
+          const upper0 = parts[0].toUpperCase();
+          if (idx === 0 && (upper0 === 'PALABRA' || upper0 === 'WORD')) {
+            return;
           }
-          cols.push(cur.trim());
-
-          if (cols.length >= 2) {
-            var mainWord = cols[0].toUpperCase();
-            if (mainWord === 'PALABRA' || mainWord === 'PALABRA PRINCIPAL') continue;
-
-            var forb = [];
-            for (var f = 1; f <= 5; f++) {
-              forb.push((cols[f] || '-').toUpperCase());
-            }
-
-            imported.push({
-              id: 'csv_' + Date.now() + '_' + i + '_' + Math.floor(Math.random() * 10000),
-              word: mainWord,
-              forbidden: forb,
-              count: 0
-            });
-          }
-        }
-        return imported;
+          const forb = [
+            (parts[1] || '-').toUpperCase(),
+            (parts[2] || '-').toUpperCase(),
+            (parts[3] || '-').toUpperCase(),
+            (parts[4] || '-').toUpperCase(),
+            (parts[5] || '-').toUpperCase()
+          ];
+          result.push({
+            word: parts[0].toUpperCase(),
+            forbidden: forb
+          });
+        });
+        return result;
       }
 
-      function loadServerCsv(isManualReset) {
-        fetch('tabu_palabras.csv?v=' + Date.now())
+      function fetchServerCsv(resetAll) {
+        fetch(SERVER_CSV_PATH + '?t=' + Date.now())
           .then(function (res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
+            if (!res.ok) throw new Error('No CSV');
             return res.text();
           })
-          .then(function (text) {
-            var parsed = parseCsvText(text);
-            if (parsed.length > 0) {
-              var resDedup = deduplicateDeck(parsed);
-              cards = resDedup.unique;
-              saveCards();
-              renderCardsList();
-              pickNextCard(false);
-              if (isManualReset) {
-                showToast('MAZO RESETEADO DESDE SERVIDOR (' + cards.length + ' TARJETAS)');
+          .then(function (txt) {
+            const parsed = parseCsvText(txt);
+            if (parsed.length === 0) throw new Error('Empty CSV');
+            const seen = new Set();
+            const fresh = [];
+            parsed.forEach(function (item, idx) {
+              const k = normalizeKey(item.word);
+              if (!seen.has(k)) {
+                seen.add(k);
+                fresh.push({
+                  id: Date.now() + idx,
+                  word: item.word,
+                  forbidden: item.forbidden,
+                  count: 0
+                });
               }
+            });
+            cards = fresh;
+            saveCards();
+            pickNextCard(false);
+            renderWordList();
+            if (resetAll) {
+              showToast('CARGADAS ' + cards.length + ' TARJETAS DEL SERVIDOR');
             }
           })
           .catch(function () {
-            if (isManualReset) {
-              showToast('NO SE ENCONTRÓ EL CSV EN EL SERVIDOR');
+            if (resetAll) {
+              showToast('NO SE ENCONTRÓ tabu_100_palabras.csv EN EL SERVIDOR');
+            } else if (cards.length === 0) {
+              cards = DEFAULT_CARDS.map(function (c) {
+                return { id: c.id, word: c.word, forbidden: c.forbidden.slice(), count: 0 };
+              });
+              saveCards();
+              pickNextCard(false);
+              renderWordList();
             }
           });
       }
 
-      function updateCountersUI() {
-        var total = cards.length;
-        document.getElementById('btnToggleView').textContent = 'TARJETAS (' + total + ')';
-        document.getElementById('listCount').textContent = total;
-      }
-
-      function updateScoreboardUI() {
-        var maxR = parseInt(document.getElementById('inputMaxRounds').value, 10) || 3;
-        document.getElementById('scoreRed').textContent = scores.red;
-        document.getElementById('scoreBlue').textContent = scores.blue;
-        document.getElementById('roundsRed').textContent = 'RONDA ' + roundsPlayed.red + ' / ' + maxR;
-        document.getElementById('roundsBlue').textContent = 'RONDA ' + roundsPlayed.blue + ' / ' + maxR;
-
-        var boxRed = document.getElementById('boxTeamRed');
-        var boxBlue = document.getElementById('boxTeamBlue');
-        var btnSwitch = document.getElementById('btnSwitchTeam');
-        var metaTheme = document.querySelector('meta[name="theme-color"]');
-
-        if (currentTeam === 'red') {
-          document.body.classList.remove('team-blue');
-          boxRed.classList.add('active-turn');
-          boxBlue.classList.remove('active-turn');
-          btnSwitch.textContent = 'TURNO: EQUIPO ROJO (CAMBIAR EQUIPO)';
-          if (metaTheme) metaTheme.setAttribute('content', '#dc2626');
-        } else {
-          document.body.classList.add('team-blue');
-          boxBlue.classList.add('active-turn');
-          boxRed.classList.remove('active-turn');
-          btnSwitch.textContent = 'TURNO: EQUIPO AZUL (CAMBIAR EQUIPO)';
-          if (metaTheme) metaTheme.setAttribute('content', '#2563eb');
-        }
-      }
-
-      function pickNextCard(incrementUsage) {
-        if (cards.length === 0) {
-          document.getElementById('mainWord').textContent = 'SIN TARJETAS';
-          document.getElementById('cardMeta').textContent = 'AÑADE TARJETAS EN EL MENÚ';
+      function renderCard(card) {
+        if (!card) {
+          cardMainWord.textContent = 'SIN TARJETAS';
+          forbiddenList.innerHTML = '<li class="forbidden-item">AÑADE TARJETAS EN EL MENÚ</li>';
+          cardMeta.textContent = '';
           return;
         }
-
-        var minCount = Infinity;
-        for (var i = 0; i < cards.length; i++) {
-          var c = typeof cards[i].count === 'number' ? cards[i].count : 0;
-          if (c < minCount) minCount = c;
+        cardMainWord.textContent = card.word;
+        forbiddenList.innerHTML = '';
+        for (let i = 0; i < 5; i++) {
+          const li = document.createElement('li');
+          li.className = 'forbidden-item';
+          li.textContent = (card.forbidden && card.forbidden[i]) ? card.forbidden[i] : '-';
+          forbiddenList.appendChild(li);
         }
-
-        var pool = [];
-        for (var j = 0; j < cards.length; j++) {
-          var countVal = typeof cards[j].count === 'number' ? cards[j].count : 0;
-          if (countVal === minCount) {
-            if (!currentCard || cards.length === 1 || cards[j].id !== currentCard.id) {
-              pool.push(cards[j]);
-            }
-          }
-        }
-
-        if (pool.length === 0) {
-          pool = cards.slice();
-        }
-
-        var chosen = pool[Math.floor(Math.random() * pool.length)];
-        currentCard = chosen;
-
-        if (incrementUsage) {
-          chosen.count = (chosen.count || 0) + 1;
-          saveCards();
-        }
-
-        renderCurrentCard();
+        cardMeta.textContent = 'APARICIONES: ' + card.count;
       }
 
-      function renderCurrentCard() {
-        if (!currentCard) return;
-        document.getElementById('cardMeta').textContent = 'APARICIONES: ' + (currentCard.count || 0);
-        document.getElementById('mainWord').textContent = currentCard.word;
-
-        var list = document.getElementById('forbiddenList');
-        list.innerHTML = '';
-        for (var i = 0; i < 5; i++) {
-          var li = document.createElement('li');
-          li.className = 'forbidden-item';
-          li.textContent = currentCard.forbidden[i] || '-';
-          list.appendChild(li);
+      function pickNextCard(incrementCount) {
+        if (cards.length === 0) {
+          currentCard = null;
+          renderCard(null);
+          return;
         }
+        let minCount = Infinity;
+        cards.forEach(function (c) {
+          if (c.count < minCount) minCount = c.count;
+        });
+        let pool = cards.filter(function (c) { return c.count === minCount; });
+        if (pool.length > 1 && currentCard) {
+          pool = pool.filter(function (c) { return c.id !== currentCard.id; });
+        }
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        if (incrementCount) {
+          chosen.count += 1;
+          saveCards();
+        }
+        currentCard = chosen;
+        renderCard(chosen);
+      }
+
+      function updateScoreUI() {
+        scoreRed.textContent = scores.red;
+        scoreBlue.textContent = scores.blue;
+        scoreGreen.textContent = scores.green;
+
+        roundsRed.textContent = 'RONDA ' + roundsPlayed.red + ' / ' + maxRounds;
+        roundsBlue.textContent = 'RONDA ' + roundsPlayed.blue + ' / ' + maxRounds;
+        roundsGreen.textContent = 'RONDA ' + roundsPlayed.green + ' / ' + maxRounds;
+
+        boxRed.classList.toggle('active', activeTeam === 'red');
+        boxBlue.classList.toggle('active', activeTeam === 'blue');
+        boxGreen.classList.toggle('active', activeTeam === 'green');
+
+        body.classList.remove('team-red', 'team-blue', 'team-green');
+        body.classList.add('team-' + activeTeam);
+
+        const names = { red: 'EQUIPO ROJO', blue: 'EQUIPO AZUL', green: 'EQUIPO VERDE' };
+        btnSwitchTeam.textContent = 'TURNO: ' + names[activeTeam] + ' (CAMBIAR EQUIPO)';
       }
 
       function formatTime(sec) {
-        var m = Math.floor(sec / 60);
-        var s = sec % 60;
-        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
       }
 
-      function setActionButtonsEnabled(enabled) {
-        document.getElementById('btnError').disabled = !enabled;
-        document.getElementById('btnPass').disabled = !enabled;
-        document.getElementById('btnCorrect').disabled = !enabled;
+      function updateTimerUI() {
+        timerDisplay.textContent = formatTime(timeLeft);
+        timerDisplay.classList.toggle('low', timeLeft <= 10 && timeLeft > 0);
       }
 
-      function playBellSound() {
+      function playBellAndVibrate() {
+        if (navigator.vibrate) {
+          navigator.vibrate([400, 150, 400]);
+        }
         try {
-          var AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          var ctx = new AudioCtx();
-          var now = ctx.currentTime;
-          var freqs = [880, 1320, 1760];
-          for (var i = 0; i < freqs.length; i++) {
-            var osc = ctx.createOscillator();
-            var gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freqs[i], now);
-            gain.gain.setValueAtTime(0.35 / (i + 1), now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 1.45);
-          }
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.8);
+          gain.gain.setValueAtTime(0.4, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.95);
         } catch (e) {}
       }
 
-      function stopTurn(timeUp) {
+      function stopTimer() {
         clearInterval(timerInterval);
         timerInterval = null;
         isRunning = false;
-        setActionButtonsEnabled(false);
-
-        var timerEl = document.getElementById('timerDisplay');
-        timerEl.classList.remove('warning');
-        document.getElementById('btnStartTimer').textContent = 'INICIAR';
-
-        if (timeUp) {
-          playBellSound();
-          if (navigator.vibrate) {
-            navigator.vibrate([400, 150, 400, 150, 600]);
-          }
-          roundsPlayed[currentTeam] += 1;
-          updateScoreboardUI();
-          showToast('¡TIEMPO AGOTADO! CAMBIA DE EQUIPO');
-        }
+        btnStartPause.textContent = 'INICIAR';
       }
 
-      function startTurn() {
-        if (isRunning) {
-          stopTurn(false);
-          return;
+      function startTimer() {
+        if (isRunning) return;
+        cardOverlay.classList.remove('visible');
+        if (timeLeft <= 0) {
+          timeLeft = roundDuration;
         }
-
-        var maxR = parseInt(document.getElementById('inputMaxRounds').value, 10) || 3;
-        if (roundsPlayed[currentTeam] >= maxR) {
-          showToast('ESTE EQUIPO YA COMPLETÓ SUS ' + maxR + ' RONDAS');
+        if (currentCard && currentCard.count === 0) {
+          currentCard.count += 1;
+          saveCards();
+          cardMeta.textContent = 'APARICIONES: ' + currentCard.count;
         }
-
-        var configuredSec = parseInt(document.getElementById('inputTime').value, 10) || 60;
-        timerSeconds = configuredSec;
-        var timerEl = document.getElementById('timerDisplay');
-        timerEl.textContent = formatTime(timerSeconds);
-        timerEl.classList.remove('warning');
-
         isRunning = true;
-        document.getElementById('btnStartTimer').textContent = 'PAUSAR';
-        setActionButtonsEnabled(true);
-        pickNextCard(true);
-
+        btnStartPause.textContent = 'PAUSAR';
         timerInterval = setInterval(function () {
-          timerSeconds -= 1;
-          timerEl.textContent = formatTime(Math.max(0, timerSeconds));
-
-          if (timerSeconds <= 10 && timerSeconds > 0) {
-            timerEl.classList.add('warning');
-          }
-
-          if (timerSeconds <= 0) {
-            stopTurn(true);
+          timeLeft -= 1;
+          updateTimerUI();
+          if (timeLeft <= 0) {
+            stopTimer();
+            playBellAndVibrate();
+            roundsPlayed[activeTeam] += 1;
+            updateScoreUI();
+            checkGameOverOrEndTurn();
           }
         }, 1000);
       }
 
-      function switchTeam() {
+      function checkGameOverOrEndTurn() {
+        const order = teamCount === 3 ? ['red', 'blue', 'green'] : ['red', 'blue'];
+        const allFinished = order.every(function (t) { return roundsPlayed[t] >= maxRounds; });
+        if (allFinished) {
+          overlayTitle.textContent = '¡FIN DE LA PARTIDA!';
+          overlaySub.textContent = 'REVISA EL MARCADOR O PULSA ↺ PARA VOLVER A JUGAR';
+        } else {
+          overlayTitle.textContent = '¡TIEMPO AGOTADO!';
+          overlaySub.textContent = 'PULSA "CAMBIAR EQUIPO" PARA EL SIGUIENTE TURNO';
+        }
+        cardOverlay.classList.add('visible');
+      }
+
+      btnStartPause.addEventListener('click', function () {
         if (isRunning) {
-          stopTurn(false);
+          stopTimer();
+        } else {
+          startTimer();
         }
-        currentTeam = currentTeam === 'red' ? 'blue' : 'red';
-        var configuredSec = parseInt(document.getElementById('inputTime').value, 10) || 60;
-        document.getElementById('timerDisplay').textContent = formatTime(configuredSec);
-        updateScoreboardUI();
-        showToast('TURNO DEL EQUIPO ' + (currentTeam === 'red' ? 'ROJO' : 'AZUL'));
-      }
+      });
 
-      /* GESTIÓN DE TARJETAS Y BUSCADOR */
-      function resetCardForm() {
-        editingCardId = null;
-        document.getElementById('formModeTitle').textContent = 'AÑADIR NUEVA TARJETA';
-        document.getElementById('btnSaveCard').textContent = 'GUARDAR TARJETA';
-        document.getElementById('btnCancelEdit').style.display = 'none';
+      btnSwitchTeam.addEventListener('click', function () {
+        stopTimer();
+        cardOverlay.classList.remove('visible');
+        const order = teamCount === 3 ? ['red', 'blue', 'green'] : ['red', 'blue'];
+        const nextIdx = (order.indexOf(activeTeam) + 1) % order.length;
+        activeTeam = order[nextIdx];
+        timeLeft = roundDuration;
+        updateTimerUI();
+        updateScoreUI();
+        pickNextCard(false);
+      });
 
-        document.getElementById('fieldMain').value = '';
-        document.getElementById('fieldF1').value = '';
-        document.getElementById('fieldF2').value = '';
-        document.getElementById('fieldF3').value = '';
-        document.getElementById('fieldF4').value = '';
-        document.getElementById('fieldF5').value = '';
-      }
-
-      function startEditCard(card) {
-        editingCardId = card.id;
-        document.getElementById('formModeTitle').textContent = 'EDITANDO: ' + card.word;
-        document.getElementById('btnSaveCard').textContent = 'ACTUALIZAR TARJETA';
-        document.getElementById('btnCancelEdit').style.display = 'inline-block';
-
-        document.getElementById('fieldMain').value = card.word;
-        document.getElementById('fieldF1').value = card.forbidden[0] || '';
-        document.getElementById('fieldF2').value = card.forbidden[1] || '';
-        document.getElementById('fieldF3').value = card.forbidden[2] || '';
-        document.getElementById('fieldF4').value = card.forbidden[3] || '';
-        document.getElementById('fieldF5').value = card.forbidden[4] || '';
-
-        document.getElementById('viewManage').scrollTop = 0;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      function duplicateCard(card) {
-        var copy = {
-          id: 'copy_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-          word: card.word + ' (COPIA)',
-          forbidden: card.forbidden.slice(),
-          count: 0
-        };
-        cards.unshift(copy);
-        saveCards();
-        renderCardsList();
-        startEditCard(copy);
-        showToast('TARJETA DUPLICADA: CAMBIA LA PALABRA PRINCIPAL');
-      }
-
-      function deleteCard(id) {
-        cards = cards.filter(function (c) { return c.id !== id; });
-        if (editingCardId === id) {
-          resetCardForm();
-        }
-        saveCards();
-        renderCardsList();
-        showToast('TARJETA ELIMINADA');
-      }
-
-      function renderCardsList() {
-        var container = document.getElementById('cardsList');
-        container.innerHTML = '';
-
-        var normQuery = normalizeStr(searchQuery);
-        var filtered = cards.filter(function (card) {
-          if (!normQuery) return true;
-          if (normalizeStr(card.word).indexOf(normQuery) !== -1) return true;
-          for (var i = 0; i < card.forbidden.length; i++) {
-            if (normalizeStr(card.forbidden[i]).indexOf(normQuery) !== -1) return true;
+      selectTeamCount.addEventListener('change', function () {
+        teamCount = parseInt(selectTeamCount.value, 10) || 2;
+        if (teamCount === 3) {
+          scoreboard.classList.add('three-teams');
+          boxGreen.style.display = 'block';
+        } else {
+          scoreboard.classList.remove('three-teams');
+          boxGreen.style.display = 'none';
+          if (activeTeam === 'green') {
+            activeTeam = 'red';
           }
-          return false;
-        });
-
-        document.getElementById('listCount').textContent = normQuery
-          ? filtered.length + ' DE ' + cards.length
-          : cards.length;
-
-        if (filtered.length === 0) {
-          var emptyMsg = document.createElement('div');
-          emptyMsg.style.textAlign = 'center';
-          emptyMsg.style.padding = '16px';
-          emptyMsg.style.color = '#6b7280';
-          emptyMsg.style.fontWeight = '700';
-          emptyMsg.textContent = normQuery
-            ? 'NO HAY TARJETAS QUE COINCIDAN CON "' + searchQuery.toUpperCase() + '"'
-            : 'NO HAY TARJETAS GUARDADAS';
-          container.appendChild(emptyMsg);
-          return;
         }
+        updateScoreUI();
+      });
 
-        for (var i = 0; i < filtered.length; i++) {
-          (function (card) {
-            var item = document.createElement('div');
-            item.className = 'saved-card-item';
-
-            var info = document.createElement('div');
-            info.className = 'saved-card-info';
-
-            var w = document.createElement('div');
-            w.className = 'saved-card-word';
-            w.textContent = card.word;
-
-            var f = document.createElement('div');
-            f.className = 'saved-card-forbidden';
-            f.textContent = card.forbidden.join(' • ');
-
-            var cnt = document.createElement('span');
-            cnt.className = 'saved-card-count';
-            cnt.textContent = 'USADA: ' + (card.count || 0) + ' VECES';
-
-            info.appendChild(w);
-            info.appendChild(f);
-            info.appendChild(cnt);
-
-            var acts = document.createElement('div');
-            acts.className = 'saved-card-actions';
-
-            var btnEdit = document.createElement('button');
-            btnEdit.type = 'button';
-            btnEdit.className = 'btn-mini edit';
-            btnEdit.textContent = 'EDITAR';
-            btnEdit.addEventListener('click', function () { startEditCard(card); });
-
-            var btnCopy = document.createElement('button');
-            btnCopy.type = 'button';
-            btnCopy.className = 'btn-mini copy';
-            btnCopy.textContent = 'COPIAR';
-            btnCopy.addEventListener('click', function () { duplicateCard(card); });
-
-            var btnDel = document.createElement('button');
-            btnDel.type = 'button';
-            btnDel.className = 'btn-mini del';
-            btnDel.textContent = '✕';
-            btnDel.addEventListener('click', function () { deleteCard(card.id); });
-
-            acts.appendChild(btnEdit);
-            acts.appendChild(btnCopy);
-            acts.appendChild(btnDel);
-
-            item.appendChild(info);
-            item.appendChild(acts);
-            container.appendChild(item);
-          })(filtered[i]);
+      inputTime.addEventListener('change', function () {
+        const val = parseInt(inputTime.value, 10);
+        if (val >= 10 && val <= 600) {
+          roundDuration = val;
+          if (!isRunning) {
+            timeLeft = roundDuration;
+            updateTimerUI();
+          }
         }
+      });
+
+      inputMaxRounds.addEventListener('change', function () {
+        const val = parseInt(inputMaxRounds.value, 10);
+        if (val >= 1 && val <= 50) {
+          maxRounds = val;
+          updateScoreUI();
+        }
+      });
+
+      btnResetMatch.addEventListener('click', function () {
+        stopTimer();
+        scores = { red: 0, blue: 0, green: 0 };
+        roundsPlayed = { red: 0, blue: 0, green: 0 };
+        activeTeam = 'red';
+        timeLeft = roundDuration;
+        cardOverlay.classList.remove('visible');
+        updateTimerUI();
+        updateScoreUI();
+        pickNextCard(false);
+        showToast('PARTIDA REINICIADA');
+      });
+
+      // Bottom actions
+      btnCorrect.addEventListener('click', function () {
+        scores[activeTeam] += 1;
+        updateScoreUI();
+        pickNextCard(true);
+      });
+
+      btnPass.addEventListener('click', function () {
+        pickNextCard(true);
+      });
+
+      btnError.addEventListener('click', function () {
+        scores[activeTeam] -= 1;
+        updateScoreUI();
+        pickNextCard(true);
+      });
+
+      // Fullscreen
+      btnFullscreen.addEventListener('click', function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+      });
+
+      function openManageView() {
+        stopTimer();
+        gameView.style.display = 'none';
+        manageView.classList.add('active');
+        btnToggleManage.innerHTML = '⬅ VOLVER AL JUEGO';
+        renderWordList();
       }
 
-      /* RECONOCIMIENTO DE VOZ */
-      function startSpeechForField(targetId, btnEl) {
-        var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      function closeManageView() {
+        manageView.classList.remove('active');
+        gameView.style.display = 'flex';
+        btnToggleManage.innerHTML = 'TARJETAS (<span id="cardCountBadge">' + cards.length + '</span>)';
+        pickNextCard(false);
+      }
+
+      btnToggleManage.addEventListener('click', function () {
+        if (!manageView.classList.contains('active')) {
+          openManageView();
+        } else {
+          closeManageView();
+        }
+      });
+
+      btnCloseManageBottom.addEventListener('click', closeManageView);
+
+      // Voice recognition helpers
+      function setupSingleMic(btn, targetInput) {
+        btn.addEventListener('click', function () {
+          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SpeechRec) {
+            showToast('TU NAVEGADOR NO SOPORTA DICTADO POR VOZ');
+            return;
+          }
+          const rec = new SpeechRec();
+          rec.lang = 'es-ES';
+          rec.interimResults = false;
+          rec.maxAlternatives = 1;
+          btn.classList.add('listening');
+          rec.onresult = function (event) {
+            targetInput.value = event.results[0][0].transcript.toUpperCase();
+          };
+          rec.onerror = function () {
+            showToast('NO SE PUDO ESCUCHAR, INTÉNTALO DE NUEVO');
+          };
+          rec.onend = function () {
+            btn.classList.remove('listening');
+          };
+          rec.start();
+        });
+      }
+
+      setupSingleMic(micMain, inputMain);
+      for (let i = 0; i < 5; i++) {
+        setupSingleMic(fMics[i], fInputs[i]);
+      }
+
+      btnDictateAll.addEventListener('click', function () {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRec) {
           showToast('TU NAVEGADOR NO SOPORTA DICTADO POR VOZ');
           return;
         }
-        var rec = new SpeechRec();
+        const rec = new SpeechRec();
         rec.lang = 'es-ES';
         rec.interimResults = false;
         rec.maxAlternatives = 1;
-
-        if (btnEl) btnEl.classList.add('listening');
-        showToast('HABLA AHORA...');
-
+        btnDictateAll.classList.add('listening');
+        showToast('DI LAS 6 PALABRAS SEPARADAS POR COMA O PAUSA...');
         rec.onresult = function (event) {
-          var transcript = event.results[0][0].transcript.toUpperCase().replace(/\.$/, '').trim();
-          if (targetId === 'ALL') {
-            var parts = transcript.split(/[,;]+|\s+Y\s+/);
-            var ids = ['fieldMain', 'fieldF1', 'fieldF2', 'fieldF3', 'fieldF4', 'fieldF5'];
-            for (var i = 0; i < ids.length && i < parts.length; i++) {
-              document.getElementById(ids[i]).value = parts[i].trim();
-            }
-            showToast('DICTADO COMPLETADO');
-          } else {
-            document.getElementById(targetId).value = transcript;
+          const raw = event.results[0][0].transcript.toUpperCase();
+          let parts = raw.split(/,|;|\bY\b/).map(function (s) { return s.trim(); }).filter(Boolean);
+          if (parts.length < 2) {
+            parts = raw.split(/\s+/).filter(Boolean);
+          }
+          if (parts[0]) inputMain.value = parts[0];
+          for (let i = 0; i < 5; i++) {
+            if (parts[i + 1]) fInputs[i].value = parts[i + 1];
           }
         };
-
         rec.onerror = function () {
-          showToast('NO SE PUDO CAPTAR LA VOZ');
+          showToast('NO SE PUDO ESCUCHAR EL DICTADO');
         };
-
         rec.onend = function () {
-          if (btnEl) btnEl.classList.remove('listening');
+          btnDictateAll.classList.remove('listening');
         };
-
         rec.start();
+      });
+
+      // Form Save / Edit
+      function resetFormMode() {
+        editingId = null;
+        formTitle.textContent = 'AÑADIR NUEVA TARJETA';
+        btnSaveCard.textContent = 'GUARDAR TARJETA';
+        btnCancelEdit.style.display = 'none';
+        inputMain.value = '';
+        fInputs.forEach(function (inp) { inp.value = ''; });
       }
 
-      /* EVENTOS */
-      document.getElementById('btnToggleView').addEventListener('click', function () {
-        var vGame = document.getElementById('viewGame');
-        var vManage = document.getElementById('viewManage');
-        if (vGame.classList.contains('active')) {
-          if (isRunning) stopTurn(false);
-          vGame.classList.remove('active');
-          vManage.classList.add('active');
-          this.textContent = 'VOLVER AL JUEGO';
-          renderCardsList();
-        } else {
-          vManage.classList.remove('active');
-          vGame.classList.add('active');
-          updateCountersUI();
-          if (!currentCard) pickNextCard(false);
-        }
-      });
-
-      document.getElementById('btnFullscreen').addEventListener('click', function () {
-        var docEl = document.documentElement;
-        if (!document.fullscreenElement) {
-          if (docEl.requestFullscreen) {
-            docEl.requestFullscreen().catch(function () {});
-          }
-        } else {
-          if (document.exitFullscreen) {
-            document.exitFullscreen().catch(function () {});
-          }
-        }
-      });
-
-      document.getElementById('btnSwitchTeam').addEventListener('click', switchTeam);
-      document.getElementById('btnStartTimer').addEventListener('click', startTurn);
-
-      document.getElementById('btnResetMatch').addEventListener('click', function () {
-        if (isRunning) stopTurn(false);
-        scores = { red: 0, blue: 0 };
-        roundsPlayed = { red: 0, blue: 0 };
-        var configuredSec = parseInt(document.getElementById('inputTime').value, 10) || 60;
-        document.getElementById('timerDisplay').textContent = formatTime(configuredSec);
-        updateScoreboardUI();
-        showToast('MARCADOR Y RONDAS REINICIADOS');
-      });
-
-      document.getElementById('inputTime').addEventListener('change', function () {
-        if (!isRunning) {
-          var val = parseInt(this.value, 10) || 60;
-          document.getElementById('timerDisplay').textContent = formatTime(val);
-        }
-      });
-
-      document.getElementById('inputMaxRounds').addEventListener('change', updateScoreboardUI);
-
-      document.getElementById('btnCorrect').addEventListener('click', function () {
-        if (!isRunning) return;
-        scores[currentTeam] += 1;
-        updateScoreboardUI();
-        pickNextCard(true);
-      });
-
-      document.getElementById('btnPass').addEventListener('click', function () {
-        if (!isRunning) return;
-        pickNextCard(true);
-      });
-
-      document.getElementById('btnError').addEventListener('click', function () {
-        if (!isRunning) return;
-        scores[currentTeam] -= 1;
-        updateScoreboardUI();
-        if (navigator.vibrate) navigator.vibrate(200);
-        pickNextCard(true);
-      });
-
-      /* GUARDAR TARJETA (COMPROBANDO DUPLICADOS) */
-      document.getElementById('btnSaveCard').addEventListener('click', function () {
-        var mainVal = document.getElementById('fieldMain').value.trim().toUpperCase();
-        if (!mainVal) {
-          showToast('ESCRIBE AL MENOS LA PALABRA A ADIVINAR');
+      btnSaveCard.addEventListener('click', function () {
+        const w = inputMain.value.trim().toUpperCase();
+        if (!w) {
+          showToast('ESCRIBE LA PALABRA A ADIVINAR');
           return;
         }
-
-        if (wordExistsInDeck(mainVal, editingCardId)) {
-          showToast('⚠️ LA PALABRA "' + mainVal + '" YA EXISTE EN EL MAZO');
+        const norm = normalizeKey(w);
+        const duplicate = cards.some(function (c) {
+          return normalizeKey(c.word) === norm && c.id !== editingId;
+        });
+        if (duplicate) {
+          showToast('ESA PALABRA YA EXISTE EN EL MAZO');
           return;
         }
-
-        var forbVals = [
-          document.getElementById('fieldF1').value.trim().toUpperCase() || '-',
-          document.getElementById('fieldF2').value.trim().toUpperCase() || '-',
-          document.getElementById('fieldF3').value.trim().toUpperCase() || '-',
-          document.getElementById('fieldF4').value.trim().toUpperCase() || '-',
-          document.getElementById('fieldF5').value.trim().toUpperCase() || '-'
-        ];
-
-        if (editingCardId) {
-          for (var i = 0; i < cards.length; i++) {
-            if (cards[i].id === editingCardId) {
-              cards[i].word = mainVal;
-              cards[i].forbidden = forbVals;
-              break;
-            }
+        const forb = fInputs.map(function (inp) {
+          return inp.value.trim().toUpperCase() || '-';
+        });
+        if (editingId !== null) {
+          const idx = cards.findIndex(function (c) { return c.id === editingId; });
+          if (idx !== -1) {
+            cards[idx].word = w;
+            cards[idx].forbidden = forb;
           }
           showToast('TARJETA ACTUALIZADA');
         } else {
           cards.unshift({
-            id: 'user_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-            word: mainVal,
-            forbidden: forbVals,
+            id: Date.now(),
+            word: w,
+            forbidden: forb,
             count: 0
           });
           showToast('TARJETA GUARDADA');
         }
-
         saveCards();
-        resetCardForm();
-        renderCardsList();
+        resetFormMode();
+        renderWordList();
       });
 
-      document.getElementById('btnCancelEdit').addEventListener('click', resetCardForm);
+      btnCancelEdit.addEventListener('click', resetFormMode);
 
-      var micButtons = document.querySelectorAll('.btn-mic');
-      for (var m = 0; m < micButtons.length; m++) {
-        micButtons[m].addEventListener('click', function () {
-          startSpeechForField(this.getAttribute('data-target'), this);
+      function renderWordList() {
+        const query = normalizeKey(searchInput.value);
+        const filtered = cards.filter(function (c) {
+          if (!query) return true;
+          if (normalizeKey(c.word).indexOf(query) !== -1) return true;
+          return (c.forbidden || []).some(function (f) {
+            return normalizeKey(f).indexOf(query) !== -1;
+          });
+        });
+        listCountLabel.textContent = filtered.length + ' / ' + cards.length;
+        wordList.innerHTML = '';
+        filtered.forEach(function (item) {
+          const row = document.createElement('div');
+          row.className = 'word-item';
+
+          const info = document.createElement('div');
+          info.className = 'word-item-info';
+
+          const main = document.createElement('div');
+          main.className = 'word-item-main';
+          main.textContent = item.word;
+
+          const sub = document.createElement('div');
+          sub.className = 'word-item-sub';
+          sub.textContent = (item.forbidden || []).join(' · ');
+
+          const cnt = document.createElement('div');
+          cnt.className = 'word-item-count';
+          cnt.textContent = 'APARICIONES: ' + item.count;
+
+          info.appendChild(main);
+          info.appendChild(sub);
+          info.appendChild(cnt);
+
+          const actions = document.createElement('div');
+          actions.className = 'word-item-actions';
+
+          const bEdit = document.createElement('button');
+          bEdit.type = 'button';
+          bEdit.className = 'btn-mini btn-edit';
+          bEdit.textContent = '✏️';
+          bEdit.title = 'Editar tarjeta';
+          bEdit.addEventListener('click', function () {
+            editingId = item.id;
+            formTitle.textContent = 'EDITANDO TARJETA';
+            btnSaveCard.textContent = 'ACTUALIZAR TARJETA';
+            btnCancelEdit.style.display = 'inline-block';
+            inputMain.value = item.word;
+            for (let i = 0; i < 5; i++) {
+              fInputs[i].value = (item.forbidden && item.forbidden[i] && item.forbidden[i] !== '-') ? item.forbidden[i] : '';
+            }
+            inputMain.focus();
+          });
+
+          const bCopy = document.createElement('button');
+          bCopy.type = 'button';
+          bCopy.className = 'btn-mini btn-copy';
+          bCopy.textContent = '📋';
+          bCopy.title = 'Copiar tarjeta al formulario';
+          bCopy.addEventListener('click', function () {
+            resetFormMode();
+            inputMain.value = item.word + ' 2';
+            for (let i = 0; i < 5; i++) {
+              fInputs[i].value = (item.forbidden && item.forbidden[i] && item.forbidden[i] !== '-') ? item.forbidden[i] : '';
+            }
+            inputMain.focus();
+          });
+
+          const bDel = document.createElement('button');
+          bDel.type = 'button';
+          bDel.className = 'btn-mini btn-del';
+          bDel.textContent = '🗑️';
+          bDel.title = 'Eliminar tarjeta';
+          bDel.addEventListener('click', function () {
+            cards = cards.filter(function (c) { return c.id !== item.id; });
+            saveCards();
+            renderWordList();
+            showToast('TARJETA ELIMINADA');
+          });
+
+          actions.appendChild(bEdit);
+          actions.appendChild(bCopy);
+          actions.appendChild(bDel);
+
+          row.appendChild(info);
+          row.appendChild(actions);
+          wordList.appendChild(row);
         });
       }
 
-      document.getElementById('btnVoiceAll').addEventListener('click', function () {
-        startSpeechForField('ALL', this);
-      });
+      searchInput.addEventListener('input', renderWordList);
 
-      /* IMPORTAR CSV LOCAL (FILTRA DUPLICADOS AUTOMÁTICAMENTE) */
-      document.getElementById('inputCsvFile').addEventListener('change', function (e) {
-        var file = e.target.files[0];
+      // CSV Import / Export
+      fileImportCsv.addEventListener('change', function (e) {
+        const file = e.target.files[0];
         if (!file) return;
-        var reader = new FileReader();
+        const reader = new FileReader();
         reader.onload = function (ev) {
-          var imported = parseCsvText(ev.target.result);
-          if (imported.length === 0) {
-            showToast('NO SE ENCONTRARON TARJETAS VÁLIDAS EN EL ARCHIVO');
-            e.target.value = '';
-            return;
-          }
-
-          var existingNorms = Object.create(null);
-          for (var i = 0; i < cards.length; i++) {
-            existingNorms[normalizeStr(cards[i].word)] = true;
-          }
-
-          var newUnique = [];
-          var skipped = 0;
-          for (var j = 0; j < imported.length; j++) {
-            var normW = normalizeStr(imported[j].word);
-            if (!normW || existingNorms[normW]) {
-              skipped++;
+          const imported = parseCsvText(ev.target.result);
+          const existingKeys = new Set(cards.map(function (c) { return normalizeKey(c.word); }));
+          let added = 0;
+          let skipped = 0;
+          imported.forEach(function (item, idx) {
+            const k = normalizeKey(item.word);
+            if (existingKeys.has(k)) {
+              skipped += 1;
             } else {
-              existingNorms[normW] = true;
-              newUnique.push(imported[j]);
+              existingKeys.add(k);
+              cards.unshift({
+                id: Date.now() + idx + Math.random(),
+                word: item.word,
+                forbidden: item.forbidden,
+                count: 0
+              });
+              added += 1;
             }
-          }
-
-          if (newUnique.length > 0) {
-            cards = newUnique.concat(cards);
-            saveCards();
-            renderCardsList();
-          }
-
-          if (skipped > 0) {
-            showToast('AÑADIDAS ' + newUnique.length + ' NUEVAS (' + skipped + ' DUPLICADAS OMITIDAS)');
-          } else {
-            showToast('AÑADIDAS ' + newUnique.length + ' TARJETAS NUEVAS');
-          }
-          e.target.value = '';
+          });
+          saveCards();
+          renderWordList();
+          showToast('AÑADIDAS ' + added + ' NUEVAS (' + skipped + ' DUPLICADAS OMITIDAS)');
+          fileImportCsv.value = '';
         };
         reader.readAsText(file, 'UTF-8');
       });
 
-      /* RECARGAR CSV SERVIDOR (RESETEA) */
-      document.getElementById('btnReloadServerCsv').addEventListener('click', function () {
-        loadServerCsv(true);
-      });
-
-      /* EXPORTAR CSV PARA EXCEL */
-      document.getElementById('btnExportCsv').addEventListener('click', function () {
-        var bom = String.fromCharCode(0xFEFF);
-        var sep = String.fromCharCode(10);
-        var rows = [bom + 'PALABRA;PROHIBIDA 1;PROHIBIDA 2;PROHIBIDA 3;PROHIBIDA 4;PROHIBIDA 5'];
-        for (var i = 0; i < cards.length; i++) {
-          var lineArr = [cards[i].word].concat(cards[i].forbidden);
-          var escaped = lineArr.map(function (v) {
-            return '"' + String(v || '').replace(/"/g, '""') + '"';
+      btnExportCsv.addEventListener('click', function () {
+        const bom = String.fromCharCode(0xFEFF);
+        const lines = [bom + 'PALABRA;PROHIBIDA 1;PROHIBIDA 2;PROHIBIDA 3;PROHIBIDA 4;PROHIBIDA 5'];
+        cards.forEach(function (c) {
+          const cols = [c.word].concat(c.forbidden || ['-', '-', '-', '-', '-']);
+          const escaped = cols.slice(0, 6).map(function (val) {
+            return '"' + String(val || '-').replace(/"/g, '""') + '"';
           });
-          rows.push(escaped.join(';'));
-        }
-        var blob = new Blob([rows.join(sep)], { type: 'text/csv;charset=utf-8;' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
+          lines.push(escaped.join(';'));
+        });
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
         a.href = url;
-        a.download = 'tabu_mazo_completo.csv';
+        a.download = 'tabu_100_palabras.csv';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('CSV EXPORTADO PARA EXCEL');
       });
 
-      /* REINICIAR CONTADOR */
-      document.getElementById('btnResetCounts').addEventListener('click', function () {
-        for (var i = 0; i < cards.length; i++) {
-          cards[i].count = 0;
-        }
+      btnReloadServer.addEventListener('click', function () {
+        fetchServerCsv(true);
+      });
+
+      btnDedupe.addEventListener('click', function () {
+        const seen = new Set();
+        const unique = [];
+        let removed = 0;
+        cards.forEach(function (c) {
+          const k = normalizeKey(c.word);
+          if (seen.has(k)) {
+            removed += 1;
+          } else {
+            seen.add(k);
+            unique.push(c);
+          }
+        });
+        cards = unique;
         saveCards();
-        renderCardsList();
-        showToast('CONTADOR DE APARICIONES A CERO');
+        renderWordList();
+        showToast('ELIMINADAS ' + removed + ' TARJETAS DUPLICADAS');
       });
 
-      /* ELIMINAR DUPLICADAS DEL MAZO ACTUAL */
-      document.getElementById('btnRemoveDuplicates').addEventListener('click', function () {
-        var res = deduplicateDeck(cards);
-        if (res.removed === 0) {
-          showToast('NO HAY TARJETAS DUPLICADAS EN EL MAZO');
-        } else {
-          cards = res.unique;
-          saveCards();
-          renderCardsList();
-          showToast('ELIMINADAS ' + res.removed + ' TARJETAS DUPLICADAS');
-        }
+      btnResetCounts.addEventListener('click', function () {
+        cards.forEach(function (c) { c.count = 0; });
+        saveCards();
+        renderWordList();
+        showToast('CONTADORES REINICIADOS A 0');
       });
 
-      /* BUSCADOR EN TIEMPO REAL */
-      document.getElementById('inputSearchCard').addEventListener('input', function () {
-        searchQuery = this.value;
-        renderCardsList();
-      });
-
-      document.getElementById('btnClearSearch').addEventListener('click', function () {
-        searchQuery = '';
-        document.getElementById('inputSearchCard').value = '';
-        renderCardsList();
-      });
-
-      /* INICIALIZACIÓN */
-      var hadSaved = loadCardsFromStorage();
-      updateCountersUI();
-      updateScoreboardUI();
-      pickNextCard(false);
-
-      if (!hadSaved || cards.length <= 5) {
-        loadServerCsv(false);
+      // Init
+      const hasLocal = loadCardsFromStorage();
+      saveCards();
+      updateTimerUI();
+      updateScoreUI();
+      if (hasLocal) {
+        pickNextCard(false);
+      } else {
+        fetchServerCsv(false);
       }
     })();
   </script>
