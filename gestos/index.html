@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GESTOS - Juego de Mímica</title>
+  <style>
+    :root {
+      --team-primary: #d32f2f;
+      --team-dark: #9a0007;
+      --team-bg: #ffebee;
+      --team-card-border: #ef9a9a;
+      --team-badge: #c62828;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+    }
+
+    body.team-blue {
+      --team-primary: #1565c0;
+      --team-dark: #003c8f;
+      --team-bg: #e3f2fd;
+      --team-card-border: #90caf9;
+      --team-badge: #1565c0;
+    }
+
+    body.team-green {
+      --team-primary: #2e7d32;
+      --team-dark: #1b5e20;
+      --team-bg: #e8f5e9;
+      --team-card-border: #a5d6a7;
+      --team-badge: #2e7d32;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--team-bg);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.3s ease;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      background-color: var(--team-primary);
+      color: #ffffff;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      transition: background-color 0.3s ease;
+    }
+
+    .app-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-top {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-top:active {
+      transform: scale(0.96);
+    }
+
+    /* SCORE & TURN BAR */
+    .team-panel {
+      background: #ffffff;
+      margin: 10px 10px 0 10px;
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .scoreboard.three-teams {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .score-box {
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      border: 2px solid transparent;
+      transition: all 0.25s ease;
+    }
+
+    .score-box.red {
+      background: #ffebee;
+      color: #b71c1c;
+    }
+
+    .score-box.blue {
+      background: #e3f2fd;
+      color: #0d47a1;
+    }
+
+    .score-box.green {
+      background: #e8f5e9;
+      color: #1b5e20;
+    }
+
+    .score-box.active {
+      border-color: currentColor;
+      transform: scale(1.02);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .score-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      display: block;
+    }
+
+    .score-val {
+      font-size: 1.5rem;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .score-rounds {
+      font-size: 0.68rem;
+      font-weight: 700;
+      opacity: 0.85;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .btn-switch-team {
+      width: 100%;
+      background-color: var(--team-primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 12px;
+      font-size: 1rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+      transition: background-color 0.3s ease;
+    }
+
+    .btn-switch-team:active {
+      transform: scale(0.98);
+    }
+
+    /* TIMER & SETTINGS BAR */
+    .timer-bar {
+      background: #ffffff;
+      margin: 8px 10px 0 10px;
+      border-radius: 14px;
+      padding: 8px 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .config-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .config-item {
+      display: flex;
+      flex-direction: column;
+      background: #f3f4f6;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .config-item label {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .config-item input, .config-item select {
+      border: none;
+      background: transparent;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+      width: 58px;
+      outline: none;
+    }
+
+    .config-item select {
+      width: 82px;
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .timer-display {
+      font-size: 1.55rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--team-primary);
+      min-width: 56px;
+      text-align: center;
+    }
+
+    .timer-display.low {
+      color: #d32f2f;
+      animation: pulse 0.7s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.1); }
+    }
+
+    .btn-timer {
+      background: var(--team-primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-timer.secondary {
+      background: #4b5563;
+    }
+
+    /* MAIN CARD AREA */
+    .game-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .card-container {
+      background: #ffffff;
+      border: 4px solid var(--team-card-border);
+      border-radius: 20px;
+      flex: 1;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+      position: relative;
+      transition: border-color 0.3s ease;
+    }
+
+    .card-category {
+      background: var(--team-primary);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .card-word {
+      font-size: clamp(2rem, 9vw, 3.4rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #111827;
+      line-height: 1.15;
+      word-break: break-word;
+    }
+
+    .card-meta {
+      position: absolute;
+      bottom: 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .card-overlay-msg {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 5;
+    }
+
+    .card-overlay-msg.visible {
+      display: flex;
+    }
+
+    .overlay-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--team-primary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .overlay-sub {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    /* BOTTOM ACTION BUTTONS */
+    .bottom-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      padding: 0 10px 12px 10px;
+    }
+
+    .btn-action {
+      border: none;
+      border-radius: 16px;
+      padding: 16px 8px;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-action:active {
+      transform: scale(0.96);
+    }
+
+    .btn-action .icon {
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    .btn-error {
+      background-color: #d32f2f;
+    }
+
+    .btn-pass {
+      background-color: #1976d2;
+    }
+
+    .btn-correct {
+      background-color: #2e7d32;
+    }
+
+    /* MANAGE VIEW */
+    .manage-view {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .manage-view.active {
+      display: flex;
+    }
+
+    .game-view.hidden {
+      display: none;
+    }
+
+    .panel-box {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--team-primary);
+      margin-bottom: 10px;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .input-with-mic {
+      display: flex;
+      gap: 6px;
+    }
+
+    .input-with-mic input {
+      flex: 1;
+      padding: 11px 12px;
+      border: 2px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .btn-mic {
+      background: #374151;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    .btn-mic.listening {
+      background: #d32f2f;
+      animation: pulse 0.6s infinite alternate;
+    }
+
+    .form-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--team-primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #6b7280;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-tool {
+      background: #f3f4f6;
+      color: #1f2937;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .btn-tool small {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: #4b5563;
+      text-transform: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .word-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .word-item {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #f9fafb;
+    }
+
+    .word-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .word-item-main {
+      font-weight: 900;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+    }
+
+    .word-item-sub {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #6b7280;
+      text-transform: uppercase;
+    }
+
+    .word-item-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .btn-mini {
+      border: none;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .btn-edit { background: #2563eb; }
+    .btn-copy { background: #059669; }
+    .btn-del { background: #dc2626; }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      text-align: center;
+      max-width: 90%;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="team-red">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="app-title">🎭 GESTOS</div>
+    <div class="topbar-actions">
+      <button type="button" class="btn-top" id="btnFullscreen">⛶ PANTALLA</button>
+      <button type="button" class="btn-top" id="btnToggleManage">PALABRAS (<span id="cardCountBadge">0</span>)</button>
+    </div>
+  </header>
+
+  <!-- GAME VIEW -->
+  <main class="game-view" id="gameView" style="display:flex; flex-direction:column; flex:1;">
+    <section class="team-panel">
+      <div class="scoreboard" id="scoreboard">
+        <div class="score-box red active" id="boxRed">
+          <span class="score-label">EQUIPO ROJO</span>
+          <span class="score-val" id="scoreRed">0</span>
+          <span class="score-rounds" id="roundsRed">RONDA 0 / 5</span>
+        </div>
+        <div class="score-box blue" id="boxBlue">
+          <span class="score-label">EQUIPO AZUL</span>
+          <span class="score-val" id="scoreBlue">0</span>
+          <span class="score-rounds" id="roundsBlue">RONDA 0 / 5</span>
+        </div>
+        <div class="score-box green" id="boxGreen" style="display:none;">
+          <span class="score-label">EQUIPO VERDE</span>
+          <span class="score-val" id="scoreGreen">0</span>
+          <span class="score-rounds" id="roundsGreen">RONDA 0 / 5</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-switch-team" id="btnSwitchTeam">
+        TURNO: EQUIPO ROJO (CAMBIAR EQUIPO)
+      </button>
+    </section>
+
+    <section class="timer-bar">
+      <div class="config-group">
+        <div class="config-item">
+          <label for="selectTeamCount">EQUIPOS</label>
+          <select id="selectTeamCount">
+            <option value="2" selected>2 EQUIPOS</option>
+            <option value="3">3 EQUIPOS</option>
+          </select>
+        </div>
+        <div class="config-item">
+          <label for="inputTime">SEGUNDOS</label>
+          <input type="number" id="inputTime" min="10" max="600" value="60" />
+        </div>
+        <div class="config-item">
+          <label for="inputMaxRounds">RONDAS</label>
+          <input type="number" id="inputMaxRounds" min="1" max="50" value="5" />
+        </div>
+      </div>
+
+      <div class="timer-controls">
+        <div class="timer-display" id="timerDisplay">01:00</div>
+        <button type="button" class="btn-timer" id="btnStartPause">INICIAR</button>
+        <button type="button" class="btn-timer secondary" id="btnResetMatch" title="Reiniciar partida">↺</button>
+      </div>
+    </section>
+
+    <section class="game-area">
+      <div class="card-container" id="cardContainer">
+        <div class="card-category" id="cardCategory">ACCIÓN</div>
+        <div class="card-word" id="cardWord">TOCAR LA GUITARRA</div>
+        <div class="card-meta" id="cardMeta">APARICIONES: 0</div>
+
+        <div class="card-overlay-msg" id="cardOverlay">
+          <div class="overlay-title" id="overlayTitle">¡TIEMPO AGOTADO!</div>
+          <div class="overlay-sub" id="overlaySub">PULSA "CAMBIAR EQUIPO" PARA EL SIGUIENTE TURNO</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom-controls">
+      <button type="button" class="btn-action btn-error" id="btnError">
+        <span class="icon">✖</span>
+        <span>ERROR</span>
+      </button>
+      <button type="button" class="btn-action btn-pass" id="btnPass">
+        <span class="icon">➡</span>
+        <span>PASO</span>
+      </button>
+      <button type="button" class="btn-action btn-correct" id="btnCorrect">
+        <span class="icon">✔</span>
+        <span>ACERTADA</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- MANAGE WORDS VIEW -->
+  <section class="manage-view" id="manageView">
+    <div class="panel-box">
+      <div class="panel-title" id="formTitle">AÑADIR NUEVA PALABRA / GESTO</div>
+      <div class="form-row">
+        <div class="input-with-mic">
+          <input type="text" id="inputNewWord" placeholder="PALABRA O ACCIÓN A REPRESENTAR..." />
+          <button type="button" class="btn-mic" id="btnMicWord" title="Dictar por voz">🎤</button>
+        </div>
+        <div class="input-with-mic">
+          <input type="text" id="inputNewCategory" placeholder="CATEGORÍA (OPCIONAL, EJ: PELÍCULA, ANIMAL...)" />
+          <button type="button" class="btn-mic" id="btnMicCat" title="Dictar categoría">🎤</button>
+        </div>
+      </div>
+      <div class="form-buttons">
+        <button type="button" class="btn-primary" id="btnSaveWord">GUARDAR PALABRA</button>
+        <button type="button" class="btn-secondary" id="btnCancelEdit" style="display:none;">CANCELAR</button>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <div class="panel-title">IMPORTAR / EXPORTAR Y HERRAMIENTAS</div>
+      <div class="tools-grid">
+        <label class="btn-tool" for="fileImportCsv">
+          <span>📥 IMPORTAR CSV LOCAL</span>
+          <small>(Se añade a las existentes)</small>
+        </label>
+        <input type="file" id="fileImportCsv" accept=".csv,.txt" style="display:none;" />
+
+        <button type="button" class="btn-tool" id="btnExportCsv">
+          <span>📤 EXPORTAR CSV EXCEL</span>
+          <small>(Formato ; compatible Excel)</small>
+        </button>
+
+        <button type="button" class="btn-tool" id="btnReloadServer">
+          <span>🌐 RECARGAR CSV SERVIDOR</span>
+          <small>(Resetea y carga del servidor)</small>
+        </button>
+
+        <button type="button" class="btn-tool" id="btnDedupe">
+          <span>🧹 ELIMINAR DUPLICADAS</span>
+          <small>(Limpia palabras repetidas)</small>
+        </button>
+
+        <button type="button" class="btn-tool" id="btnResetCounts" style="grid-column: span 2;">
+          <span>🔄 REINICIAR CONTADOR DE APARICIONES</span>
+          <small>(Pone todas las tarjetas a 0 usos)</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <div class="panel-title">MAZO GUARDADO (<span id="listCountLabel">0</span>)</div>
+      <input type="text" class="search-input" id="searchInput" placeholder="🔍 BUSCAR POR PALABRA O CATEGORÍA..." />
+      <div class="word-list" id="wordList"></div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'gestos_cards_v1';
+      const SERVER_CSV_PATH = './gestos_palabras.csv';
+
+      const DEFAULT_CARDS = [
+        { id: 1, word: 'TOCAR LA GUITARRA', category: 'ACCIÓN', count: 0 },
+        { id: 2, word: 'ELEFANTE', category: 'ANIMAL', count: 0 },
+        { id: 3, word: 'HARRY POTTER', category: 'PERSONAJE', count: 0 },
+        { id: 4, word: 'HACER SURF', category: 'DEPORTE', count: 0 },
+        { id: 5, word: 'PLANCHAR LA ROPA', category: 'CASA', count: 0 },
+        { id: 6, word: 'PINGÜINO', category: 'ANIMAL', count: 0 },
+        { id: 7, word: 'COMER ESPAGUETIS', category: 'ACCIÓN', count: 0 },
+        { id: 8, word: 'SPIDERMAN', category: 'SUPERHÉROE', count: 0 }
+      ];
+
+      let cards = [];
+      let currentCard = null;
+      let editingId = null;
+
+      let teamCount = 2;
+      let activeTeam = 'red'; // 'red', 'blue', 'green'
+      let scores = { red: 0, blue: 0, green: 0 };
+      let roundsPlayed = { red: 0, blue: 0, green: 0 };
+
+      let roundDuration = 60;
+      let maxRounds = 5;
+      let timeLeft = 60;
+      let timerInterval = null;
+      let isRunning = false;
+
+      // DOM elements
+      const body = document.body;
+      const gameView = document.getElementById('gameView');
+      const manageView = document.getElementById('manageView');
+      const btnToggleManage = document.getElementById('btnToggleManage');
+      const cardCountBadge = document.getElementById('cardCountBadge');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+
+      const scoreboard = document.getElementById('scoreboard');
+      const boxRed = document.getElementById('boxRed');
+      const boxBlue = document.getElementById('boxBlue');
+      const boxGreen = document.getElementById('boxGreen');
+      const scoreRed = document.getElementById('scoreRed');
+      const scoreBlue = document.getElementById('scoreBlue');
+      const scoreGreen = document.getElementById('scoreGreen');
+      const roundsRed = document.getElementById('roundsRed');
+      const roundsBlue = document.getElementById('roundsBlue');
+      const roundsGreen = document.getElementById('roundsGreen');
+      const btnSwitchTeam = document.getElementById('btnSwitchTeam');
+
+      const selectTeamCount = document.getElementById('selectTeamCount');
+      const inputTime = document.getElementById('inputTime');
+      const inputMaxRounds = document.getElementById('inputMaxRounds');
+      const timerDisplay = document.getElementById('timerDisplay');
+      const btnStartPause = document.getElementById('btnStartPause');
+      const btnResetMatch = document.getElementById('btnResetMatch');
+
+      const cardCategory = document.getElementById('cardCategory');
+      const cardWord = document.getElementById('cardWord');
+      const cardMeta = document.getElementById('cardMeta');
+      const cardOverlay = document.getElementById('cardOverlay');
+      const overlayTitle = document.getElementById('overlayTitle');
+      const overlaySub = document.getElementById('overlaySub');
+
+      const btnError = document.getElementById('btnError');
+      const btnPass = document.getElementById('btnPass');
+      const btnCorrect = document.getElementById('btnCorrect');
+
+      const formTitle = document.getElementById('formTitle');
+      const inputNewWord = document.getElementById('inputNewWord');
+      const inputNewCategory = document.getElementById('inputNewCategory');
+      const btnMicWord = document.getElementById('btnMicWord');
+      const btnMicCat = document.getElementById('btnMicCat');
+      const btnSaveWord = document.getElementById('btnSaveWord');
+      const btnCancelEdit = document.getElementById('btnCancelEdit');
+
+      const fileImportCsv = document.getElementById('fileImportCsv');
+      const btnExportCsv = document.getElementById('btnExportCsv');
+      const btnReloadServer = document.getElementById('btnReloadServer');
+      const btnDedupe = document.getElementById('btnDedupe');
+      const btnResetCounts = document.getElementById('btnResetCounts');
+
+      const searchInput = document.getElementById('searchInput');
+      const wordList = document.getElementById('wordList');
+      const listCountLabel = document.getElementById('listCountLabel');
+      const toast = document.getElementById('toast');
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(function () {
+          toast.classList.remove('show');
+        }, 2600);
+      }
+
+      function normalizeKey(str) {
+        return String(str || '')
+          .trim()
+          .toUpperCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/\s+/g, ' ');
+      }
+
+      function saveCards() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+        } catch (e) {}
+        cardCountBadge.textContent = cards.length;
+        listCountLabel.textContent = cards.length;
+      }
+
+      function loadCardsFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              cards = parsed;
+              return true;
+            }
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      function parseCsvText(text) {
+        const clean = text.replace(/^\uFEFF/, '');
+        const lines = clean.split(/\r?\n/).filter(function (l) { return l.trim().length > 0; });
+        const result = [];
+        lines.forEach(function (line, idx) {
+          const sep = line.indexOf(';') !== -1 ? ';' : ',';
+          const parts = line.split(sep).map(function (cell) {
+            return cell.trim().replace(/^"|"$/g, '').replace(/""/g, '"').trim();
+          });
+          if (!parts[0]) return;
+          const upper0 = parts[0].toUpperCase();
+          if (idx === 0 && (upper0 === 'PALABRA' || upper0 === 'GESTO' || upper0 === 'WORD')) {
+            return;
+          }
+          result.push({
+            word: parts[0].toUpperCase(),
+            category: parts[1] ? parts[1].toUpperCase() : 'GENERAL'
+          });
+        });
+        return result;
+      }
+
+      function fetchServerCsv(resetAll) {
+        fetch(SERVER_CSV_PATH + '?t=' + Date.now())
+          .then(function (res) {
+            if (!res.ok) throw new Error('No CSV');
+            return res.text();
+          })
+          .then(function (txt) {
+            const parsed = parseCsvText(txt);
+            if (parsed.length === 0) throw new Error('Empty CSV');
+            const seen = new Set();
+            const fresh = [];
+            parsed.forEach(function (item, idx) {
+              const k = normalizeKey(item.word);
+              if (!seen.has(k)) {
+                seen.add(k);
+                fresh.push({
+                  id: Date.now() + idx,
+                  word: item.word,
+                  category: item.category,
+                  count: 0
+                });
+              }
+            });
+            cards = fresh;
+            saveCards();
+            pickNextCard(false);
+            renderWordList();
+            if (resetAll) {
+              showToast('CARGADAS ' + cards.length + ' PALABRAS DEL SERVIDOR');
+            }
+          })
+          .catch(function () {
+            if (resetAll) {
+              showToast('NO SE ENCONTRÓ gestos_palabras.csv EN EL SERVIDOR');
+            } else if (cards.length === 0) {
+              cards = DEFAULT_CARDS.map(function (c) { return Object.assign({}, c); });
+              saveCards();
+              pickNextCard(false);
+              renderWordList();
+            }
+          });
+      }
+
+      function pickNextCard(incrementCount) {
+        if (cards.length === 0) {
+          currentCard = null;
+          cardCategory.textContent = 'SIN PALABRAS';
+          cardWord.textContent = 'AÑADE PALABRAS EN EL MENÚ';
+          cardMeta.textContent = '';
+          return;
+        }
+        let minCount = Infinity;
+        cards.forEach(function (c) {
+          if (c.count < minCount) minCount = c.count;
+        });
+        let pool = cards.filter(function (c) { return c.count === minCount; });
+        if (pool.length > 1 && currentCard) {
+          pool = pool.filter(function (c) { return c.id !== currentCard.id; });
+        }
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        if (incrementCount) {
+          chosen.count += 1;
+          saveCards();
+        }
+        currentCard = chosen;
+        cardCategory.textContent = chosen.category || 'GENERAL';
+        cardWord.textContent = chosen.word;
+        cardMeta.textContent = 'APARICIONES: ' + chosen.count;
+      }
+
+      function updateScoreUI() {
+        scoreRed.textContent = scores.red;
+        scoreBlue.textContent = scores.blue;
+        scoreGreen.textContent = scores.green;
+
+        roundsRed.textContent = 'RONDA ' + roundsPlayed.red + ' / ' + maxRounds;
+        roundsBlue.textContent = 'RONDA ' + roundsPlayed.blue + ' / ' + maxRounds;
+        roundsGreen.textContent = 'RONDA ' + roundsPlayed.green + ' / ' + maxRounds;
+
+        boxRed.classList.toggle('active', activeTeam === 'red');
+        boxBlue.classList.toggle('active', activeTeam === 'blue');
+        boxGreen.classList.toggle('active', activeTeam === 'green');
+
+        body.classList.remove('team-red', 'team-blue', 'team-green');
+        body.classList.add('team-' + activeTeam);
+
+        const names = { red: 'EQUIPO ROJO', blue: 'EQUIPO AZUL', green: 'EQUIPO VERDE' };
+        btnSwitchTeam.textContent = 'TURNO: ' + names[activeTeam] + ' (CAMBIAR)';
+      }
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function updateTimerUI() {
+        timerDisplay.textContent = formatTime(timeLeft);
+        timerDisplay.classList.toggle('low', timeLeft <= 10 && timeLeft > 0);
+      }
+
+      function playBellAndVibrate() {
+        if (navigator.vibrate) {
+          navigator.vibrate([400, 150, 400]);
+        }
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.8);
+          gain.gain.setValueAtTime(0.4, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.95);
+        } catch (e) {}
+      }
+
+      function stopTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        isRunning = false;
+        btnStartPause.textContent = 'INICIAR';
+      }
+
+      function startTimer() {
+        if (isRunning) return;
+        cardOverlay.classList.remove('visible');
+        if (timeLeft <= 0) {
+          timeLeft = roundDuration;
+        }
+        if (currentCard && currentCard.count === 0) {
+          currentCard.count += 1;
+          saveCards();
+          cardMeta.textContent = 'APARICIONES: ' + currentCard.count;
+        }
+        isRunning = true;
+        btnStartPause.textContent = 'PAUSAR';
+        timerInterval = setInterval(function () {
+          timeLeft -= 1;
+          updateTimerUI();
+          if (timeLeft <= 0) {
+            stopTimer();
+            playBellAndVibrate();
+            roundsPlayed[activeTeam] += 1;
+            updateScoreUI();
+            checkGameOverOrEndTurn();
+          }
+        }, 1000);
+      }
+
+      function checkGameOverOrEndTurn() {
+        const order = teamCount === 3 ? ['red', 'blue', 'green'] : ['red', 'blue'];
+        const allFinished = order.every(function (t) { return roundsPlayed[t] >= maxRounds; });
+        if (allFinished) {
+          overlayTitle.textContent = '¡FIN DE LA PARTIDA!';
+          overlaySub.textContent = 'REVISA EL MARCADOR O PULSA ↺ PARA VOLVER A JUGAR';
+        } else {
+          overlayTitle.textContent = '¡TIEMPO AGOTADO!';
+          overlaySub.textContent = 'PULSA "CAMBIAR" PARA PASAR EL TURNO';
+        }
+        cardOverlay.classList.add('visible');
+      }
+
+      btnStartPause.addEventListener('click', function () {
+        if (isRunning) {
+          stopTimer();
+        } else {
+          startTimer();
+        }
+      });
+
+      btnSwitchTeam.addEventListener('click', function () {
+        stopTimer();
+        cardOverlay.classList.remove('visible');
+        const order = teamCount === 3 ? ['red', 'blue', 'green'] : ['red', 'blue'];
+        const nextIdx = (order.indexOf(activeTeam) + 1) % order.length;
+        activeTeam = order[nextIdx];
+        timeLeft = roundDuration;
+        updateTimerUI();
+        updateScoreUI();
+        pickNextCard(false);
+      });
+
+      selectTeamCount.addEventListener('change', function () {
+        teamCount = parseInt(selectTeamCount.value, 10) || 2;
+        if (teamCount === 3) {
+          scoreboard.classList.add('three-teams');
+          boxGreen.style.display = 'block';
+        } else {
+          scoreboard.classList.remove('three-teams');
+          boxGreen.style.display = 'none';
+          if (activeTeam === 'green') {
+            activeTeam = 'red';
+          }
+        }
+        updateScoreUI();
+      });
+
+      inputTime.addEventListener('change', function () {
+        const val = parseInt(inputTime.value, 10);
+        if (val >= 10 && val <= 600) {
+          roundDuration = val;
+          if (!isRunning) {
+            timeLeft = roundDuration;
+            updateTimerUI();
+          }
+        }
+      });
+
+      inputMaxRounds.addEventListener('change', function () {
+        const val = parseInt(inputMaxRounds.value, 10);
+        if (val >= 1 && val <= 50) {
+          maxRounds = val;
+          updateScoreUI();
+        }
+      });
+
+      btnResetMatch.addEventListener('click', function () {
+        stopTimer();
+        scores = { red: 0, blue: 0, green: 0 };
+        roundsPlayed = { red: 0, blue: 0, green: 0 };
+        activeTeam = 'red';
+        timeLeft = roundDuration;
+        cardOverlay.classList.remove('visible');
+        updateTimerUI();
+        updateScoreUI();
+        pickNextCard(false);
+        showToast('PARTIDA REINICIADA');
+      });
+
+      // Bottom actions
+      btnCorrect.addEventListener('click', function () {
+        scores[activeTeam] += 1;
+        updateScoreUI();
+        pickNextCard(true);
+      });
+
+      btnPass.addEventListener('click', function () {
+        pickNextCard(true);
+      });
+
+      btnError.addEventListener('click', function () {
+        scores[activeTeam] -= 1;
+        updateScoreUI();
+        pickNextCard(true);
+      });
+
+      // Fullscreen
+      btnFullscreen.addEventListener('click', function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+      });
+
+      // Toggle views
+      btnToggleManage.addEventListener('click', function () {
+        const opening = !manageView.classList.contains('active');
+        if (opening) {
+          stopTimer();
+          gameView.style.display = 'none';
+          manageView.classList.add('active');
+          btnToggleManage.innerHTML = '⬅ VOLVER AL JUEGO';
+          renderWordList();
+        } else {
+          manageView.classList.remove('active');
+          gameView.style.display = 'flex';
+          btnToggleManage.innerHTML = 'PALABRAS (<span id="cardCountBadge">' + cards.length + '</span>)';
+          pickNextCard(false);
+        }
+      });
+
+      // Voice recognition helper
+      function setupMic(btn, targetInput) {
+        btn.addEventListener('click', function () {
+          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SpeechRec) {
+            showToast('TU NAVEGADOR NO SOPORTA DICTADO POR VOZ');
+            return;
+          }
+          const rec = new SpeechRec();
+          rec.lang = 'es-ES';
+          rec.interimResults = false;
+          rec.maxAlternatives = 1;
+          btn.classList.add('listening');
+          rec.onresult = function (event) {
+            const spoken = event.results[0][0].transcript.toUpperCase();
+            targetInput.value = spoken;
+          };
+          rec.onerror = function () {
+            showToast('NO SE PUDO ESCUCHAR, INTÉNTALO DE NUEVO');
+          };
+          rec.onend = function () {
+            btn.classList.remove('listening');
+          };
+          rec.start();
+        });
+      }
+
+      setupMic(btnMicWord, inputNewWord);
+      setupMic(btnMicCat, inputNewCategory);
+
+      // Save / Edit word
+      function resetFormMode() {
+        editingId = null;
+        formTitle.textContent = 'AÑADIR NUEVA PALABRA / GESTO';
+        btnSaveWord.textContent = 'GUARDAR PALABRA';
+        btnCancelEdit.style.display = 'none';
+        inputNewWord.value = '';
+        inputNewCategory.value = '';
+      }
+
+      btnSaveWord.addEventListener('click', function () {
+        const w = inputNewWord.value.trim().toUpperCase();
+        const cat = inputNewCategory.value.trim().toUpperCase() || 'GENERAL';
+        if (!w) {
+          showToast('ESCRIBE UNA PALABRA O GESTO PRIMERO');
+          return;
+        }
+        const norm = normalizeKey(w);
+        const duplicate = cards.some(function (c) {
+          return normalizeKey(c.word) === norm && c.id !== editingId;
+        });
+        if (duplicate) {
+          showToast('ESA PALABRA YA EXISTE EN EL MAZO');
+          return;
+        }
+        if (editingId !== null) {
+          const idx = cards.findIndex(function (c) { return c.id === editingId; });
+          if (idx !== -1) {
+            cards[idx].word = w;
+            cards[idx].category = cat;
+          }
+          showToast('PALABRA ACTUALIZADA');
+        } else {
+          cards.unshift({
+            id: Date.now(),
+            word: w,
+            category: cat,
+            count: 0
+          });
+          showToast('PALABRA AÑADIDA');
+        }
+        saveCards();
+        resetFormMode();
+        renderWordList();
+      });
+
+      btnCancelEdit.addEventListener('click', resetFormMode);
+
+      function renderWordList() {
+        const query = normalizeKey(searchInput.value);
+        const filtered = cards.filter(function (c) {
+          if (!query) return true;
+          return normalizeKey(c.word).indexOf(query) !== -1 || normalizeKey(c.category).indexOf(query) !== -1;
+        });
+        listCountLabel.textContent = filtered.length + ' / ' + cards.length;
+        wordList.innerHTML = '';
+        filtered.forEach(function (item) {
+          const row = document.createElement('div');
+          row.className = 'word-item';
+
+          const info = document.createElement('div');
+          info.className = 'word-item-info';
+
+          const main = document.createElement('div');
+          main.className = 'word-item-main';
+          main.textContent = item.word;
+
+          const sub = document.createElement('div');
+          sub.className = 'word-item-sub';
+          sub.textContent = (item.category || 'GENERAL') + ' · USOS: ' + item.count;
+
+          info.appendChild(main);
+          info.appendChild(sub);
+
+          const actions = document.createElement('div');
+          actions.className = 'word-item-actions';
+
+          const bEdit = document.createElement('button');
+          bEdit.type = 'button';
+          bEdit.className = 'btn-mini btn-edit';
+          bEdit.textContent = '✏️';
+          bEdit.title = 'Editar';
+          bEdit.addEventListener('click', function () {
+            editingId = item.id;
+            formTitle.textContent = 'EDITANDO PALABRA';
+            btnSaveWord.textContent = 'ACTUALIZAR';
+            btnCancelEdit.style.display = 'inline-block';
+            inputNewWord.value = item.word;
+            inputNewCategory.value = item.category || '';
+            inputNewWord.focus();
+          });
+
+          const bCopy = document.createElement('button');
+          bCopy.type = 'button';
+          bCopy.className = 'btn-mini btn-copy';
+          bCopy.textContent = '📋';
+          bCopy.title = 'Copiar al formulario';
+          bCopy.addEventListener('click', function () {
+            resetFormMode();
+            inputNewWord.value = item.word + ' 2';
+            inputNewCategory.value = item.category || '';
+            inputNewWord.focus();
+          });
+
+          const bDel = document.createElement('button');
+          bDel.type = 'button';
+          bDel.className = 'btn-mini btn-del';
+          bDel.textContent = '🗑️';
+          bDel.title = 'Eliminar';
+          bDel.addEventListener('click', function () {
+            cards = cards.filter(function (c) { return c.id !== item.id; });
+            saveCards();
+            renderWordList();
+            showToast('PALABRA ELIMINADA');
+          });
+
+          actions.appendChild(bEdit);
+          actions.appendChild(bCopy);
+          actions.appendChild(bDel);
+
+          row.appendChild(info);
+          row.appendChild(actions);
+          wordList.appendChild(row);
+        });
+      }
+
+      searchInput.addEventListener('input', renderWordList);
+
+      // CSV Import / Export
+      fileImportCsv.addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const imported = parseCsvText(ev.target.result);
+          const existingKeys = new Set(cards.map(function (c) { return normalizeKey(c.word); }));
+          let added = 0;
+          let skipped = 0;
+          imported.forEach(function (item, idx) {
+            const k = normalizeKey(item.word);
+            if (existingKeys.has(k)) {
+              skipped += 1;
+            } else {
+              existingKeys.add(k);
+              cards.unshift({
+                id: Date.now() + idx + Math.random(),
+                word: item.word,
+                category: item.category,
+                count: 0
+              });
+              added += 1;
+            }
+          });
+          saveCards();
+          renderWordList();
+          showToast('AÑADIDAS ' + added + ' NUEVAS (' + skipped + ' DUPLICADAS OMITIDAS)');
+          fileImportCsv.value = '';
+        };
+        reader.readAsText(file, 'UTF-8');
+      });
+
+      btnExportCsv.addEventListener('click', function () {
+        const bom = String.fromCharCode(0xFEFF);
+        const lines = [bom + 'PALABRA;CATEGORIA'];
+        cards.forEach(function (c) {
+          const w = '"' + String(c.word).replace(/"/g, '""') + '"';
+          const cat = '"' + String(c.category || 'GENERAL').replace(/"/g, '""') + '"';
+          lines.push(w + ';' + cat);
+        });
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'gestos_palabras.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      btnReloadServer.addEventListener('click', function () {
+        fetchServerCsv(true);
+      });
+
+      btnDedupe.addEventListener('click', function () {
+        const seen = new Set();
+        const unique = [];
+        let removed = 0;
+        cards.forEach(function (c) {
+          const k = normalizeKey(c.word);
+          if (seen.has(k)) {
+            removed += 1;
+          } else {
+            seen.add(k);
+            unique.push(c);
+          }
+        });
+        cards = unique;
+        saveCards();
+        renderWordList();
+        showToast('ELIMINADAS ' + removed + ' PALABRAS DUPLICADAS');
+      });
+
+      btnResetCounts.addEventListener('click', function () {
+        cards.forEach(function (c) { c.count = 0; });
+        saveCards();
+        renderWordList();
+        showToast('CONTADORES REINICIADOS A 0');
+      });
+
+      // Init
+      const hasLocal = loadCardsFromStorage();
+      saveCards();
+      updateTimerUI();
+      updateScoreUI();
+      if (hasLocal) {
+        pickNextCard(false);
+      } else {
+        fetchServerCsv(false);
+      }
+    })();
+  </script>
+</body>
+</html>
